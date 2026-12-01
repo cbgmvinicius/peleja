@@ -406,5 +406,30 @@ await user(A);assert.equal((await rpc('quiz_sessions_counted',[],[])).length,0,'
 await user(B);await assert.rejects(()=>rpc('quiz_sessions_counted',[],[]),/Acesso negado/);
 await user(A);await rpc('delete_question_set',[cSet],['uuid']);
 console.log('PASS Counted attempts: partial attempts never count (also after deleting), first whole attempt counts, counted list, privacy');
+
+// Simulado sets: the whole simulado in "Resolver questões", checked against its official key.
+await db.exec('reset role');
+await db.exec(fs.readFileSync(path.join(root,'supabase-simulation-question-sets.sql'),'utf8'));
+await db.exec(fs.readFileSync(path.join(root,'supabase-simulation-question-sets.sql'),'utf8'));
+await db.query(`insert into public.simulation_catalog(key,name,date,created_by) values('res::sim-qs','Simulado com questões','2026-12-01',$1)`,[A]);
+await db.query(`insert into public.simulation_questions(simulation_key,question_number,official_answer) values('res::sim-qs',1,'A'),('res::sim-qs',2,'ANULADA')`);
+const simQ=[qbQuestions[0],{...qbQuestions[0],question:'Anulada?',answerOptions:[opt('X',false),opt('Y',true)]}];
+const simArgs=(q=simQ,key='res::sim-qs',f='e'.repeat(64))=>[key,'Simulado com questões','',JSON.stringify(q),f];
+await user(C);await assert.rejects(()=>rpc('save_simulation_question_set',simArgs(),qbCasts),/Acesso negado/);
+await user(A);
+await assert.rejects(()=>rpc('save_simulation_question_set',simArgs(simQ,'res::nao-existe'),qbCasts),/Simulado não encontrado/);
+await assert.rejects(()=>rpc('save_simulation_question_set',simArgs([simQ[0]]),qbCasts),/tem 2 questões/);
+await assert.rejects(()=>rpc('save_simulation_question_set',simArgs([{...simQ[0],answerOptions:[opt('Malassezia',false),opt('Candida',true)]},simQ[1]]),qbCasts),/Questão 1: a alternativa correta não bate/);
+const simSet=await rpc('save_simulation_question_set',simArgs(),qbCasts);
+assert.equal((await rpc('question_sets_list',[],[])).find(s=>s.id===simSet).simulationKey,'res::sim-qs');
+assert.equal((await rpc('question_set',[simSet],['uuid'])).simulationKey,'res::sim-qs');
+await user(C);
+const simSession=await rpc('quiz_session_start',[simSet,'prova','stopwatch',null,JSON.stringify({questions:[0,1],options:{'0':[0,1],'1':[1,0]}})],qsCasts);
+assert.equal((await rpc('quiz_session_save',[simSession,JSON.stringify({'0':{o:0},'1':{o:0}}),100,true],saveCasts)).counted,true);
+assert.equal((await rpc('quiz_sessions_counted',[],[])).length,0,'a simulado attempt never enters material or exam statistics');
+await db.exec('reset role');await assert.rejects(()=>db.query(`insert into public.question_sets(material_id,simulation_key,title,questions,question_count,fingerprint,created_by) values('m','res::sim-qs','x','[{}]',1,'${'f'.repeat(64)}',$1)`,[A]),/question_sets_target_check/,'one target only');
+await db.query(`delete from public.simulation_catalog where key='res::sim-qs'`);
+assert.equal(Number((await db.query(`select count(*) n from public.question_sets where id=$1`,[simSet])).rows[0].n),0,'deleting the simulado removes its sets');
+console.log('PASS Simulado sets: admin only, same size and key as the simulado (annulled accepts any), listed with the simulado, outside counted statistics, cascade');
 await db.close();
 })().catch(e=>{console.error(e);process.exitCode=1;});
