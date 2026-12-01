@@ -5,7 +5,7 @@
 // the session layout (settings), so a resumed session keeps behaving the same.
 // Sessions live in Supabase (quiz_sessions) and can be resumed; the first finished session
 // of each set becomes a question round of the material, so it counts in the statistics once.
-globalThis.PELEJA_INSTALL_SOLVER=({client,saveChange,allowed=()=>false})=>{
+globalThis.PELEJA_INSTALL_SOLVER=({client,saveChange,allowed=()=>false,getUser=()=>null,onSimulationResult=()=>{}})=>{
  const LETTERS='ABCDEFGHIJKLMNOPQRST',EASE='cubic-bezier(.22,1,.36,1)';
  const el=(tag,props={},...children)=>{const node=Object.assign(document.createElement(tag),props);node.append(...children);return node;};
  const ICON={
@@ -33,7 +33,11 @@ globalThis.PELEJA_INSTALL_SOLVER=({client,saveChange,allowed=()=>false})=>{
  // A target is one material or one whole exam ("tudo em um"); its sets, title and where the result counts.
  const asMaterial=m=>m&&{kind:'material',sourceId:m.sourceId,title:m.fullTitle||m.title,key:m.code};
  const asExam=e=>e&&{kind:'exam',sourceId:e.sourceId,title:`${e.type} · ${e.subject}`,subject:e.subject,key:e.id};
- const setsFor=t=>t?sets.filter(s=>t.kind==='exam'?s.examId===t.sourceId:s.materialId===t.sourceId):[];
+ // A simulado (aba Simulado) holds its own sets, by the catalog key ("res::…").
+ const asSimulation=e=>e&&{kind:'simulation',sourceId:e.sourceKey,title:e.name,key:e.id};
+ const setsFor=t=>t?sets.filter(s=>t.kind==='exam'?s.examId===t.sourceId:t.kind==='simulation'?s.simulationKey===t.sourceId:s.materialId===t.sourceId):[];
+ // Where a counted attempt shows up, for the notes ("contou nas estatísticas …").
+ const statsPlace=()=>({exam:'da disciplina',material:'da apostila'})[material?.kind]||'';
  // "Só meus erros" of an exam reads the exam's own lists and the lists of the subjects linked to it.
  const examTopics=t=>{const e=t?.kind==='exam'&&facultyRecords.find(x=>x.id===t.key);if(!e)return [];const list=(e.materialCodes||[]).map(code=>data.find(m=>m.code===code)).filter(Boolean);return typeof byTopicLabel==='function'?list.sort(byTopicLabel):list;};
  const reviewSetsFor=t=>t?.kind==='exam'?[...setsFor(t),...examTopics(t).flatMap(m=>sets.filter(s=>s.materialId===m.sourceId))]:[];
@@ -94,7 +98,16 @@ globalThis.PELEJA_INSTALL_SOLVER=({client,saveChange,allowed=()=>false})=>{
    const ready=reviewSetsFor(asExam(e)).length>0,label=ready?`Resolver questões de ${e.type} · ${e.subject}`:'Ainda não há questões desta prova';
    if(solve.getAttribute('aria-label')!==label){solve.setAttribute('aria-label',label);solve.title=ready?'Resolver questões da prova':label;solve.setAttribute('aria-disabled',String(!ready));solve.classList.toggle('is-empty',!ready);}
   }
+  // Simulado cards: "Resolver questões" only on simulados that have a list.
+  for(const card of document.querySelectorAll('#mockList .mock-card[data-mock]')){
+   const actions=card.querySelector('.actions'),e=typeof mockExams!=='undefined'&&mockExams.find(x=>x.id===card.dataset.mock);if(!actions)continue;
+   const ready=!!e&&setsFor(asSimulation(e)).length>0;let solve=actions.querySelector('[data-solve-mock]');
+   if(!ready){solve?.remove();continue;}
+   if(!solve){solve=el('button',{type:'button',className:'icon solve-action',title:'Resolver questões'});solve.dataset.solveMock=e.id;solve.setAttribute('aria-label',`Resolver questões de ${e.name}`);solve.innerHTML=ICON.solve;actions.prepend(solve);}
+  }
  }
+ new MutationObserver(decorate).observe($('mockList'),{childList:true});
+ $('mockList').addEventListener('click',event=>{const b=event.target.closest('[data-solve-mock]');if(!b)return;event.preventDefault();event.stopPropagation();open(asSimulation(mockExams.find(e=>e.id===b.dataset.solveMock)),b);});
  new MutationObserver(decorate).observe($('library'),{childList:true,subtree:true});
  new MutationObserver(decorate).observe($('facultyList'),{childList:true,subtree:true});
  $('facultyList').addEventListener('click',event=>{const b=event.target.closest('[data-solve-exam]');if(!b)return;event.preventDefault();event.stopPropagation();if(b.getAttribute('aria-disabled')==='true'){toast('Ainda não há questões desta prova.','info');return;}open(asExam(facultyRecords.find(e=>e.id===b.dataset.solveExam)),b);});
@@ -150,7 +163,7 @@ globalThis.PELEJA_INSTALL_SOLVER=({client,saveChange,allowed=()=>false})=>{
  async function renderSetup(){
   hideTip();clearPause();
   screen='setup';session=null;renderedKey='';stopClock();clockBase=0;
-  $s('solverKicker').textContent='RESOLVER QUESTÕES';$s('solverTitle').textContent=material.kind==='exam'?`Prova inteira · ${material.title}`:material.title;$s('solverProgress').hidden=true;tick();
+  $s('solverKicker').textContent='RESOLVER QUESTÕES';$s('solverTitle').textContent=material.kind==='exam'?`Prova inteira · ${material.title}`:material.kind==='simulation'?`Simulado · ${material.title}`:material.title;$s('solverProgress').hidden=true;tick();
   const body=$s('solverBody'),list=setsFor(material);body.replaceChildren();
   // A session in progress comes first; the new-session choices below step back while it exists.
   body.append(el('div',{id:'solverResume'}),el('p',{className:'solver-section-title solver-new-title',id:'solverNewTitle',textContent:'Ou comece uma nova',hidden:true}));
@@ -278,7 +291,7 @@ globalThis.PELEJA_INSTALL_SOLVER=({client,saveChange,allowed=()=>false})=>{
    for(const s of finished){
     const when=new Date(s.finishedAt).toLocaleDateString('pt-BR',{day:'2-digit',month:'short'});
     const remove=el('button',{type:'button',className:'icon solver-past-delete',title:'Apagar tentativa',innerHTML:ICON.trash});remove.setAttribute('aria-label',`Apagar tentativa de ${when}`);
-    remove.onclick=()=>confirmPeleja('Apagar esta tentativa?',async()=>{if(await removeSession(s))refreshSetupDetails();},{description:`${when} · ${modeLabel(s)} · ${s.correct}/${s.layout.questions.length}.${s.counted?` Ela sai também das estatísticas ${material.kind==='exam'?'da disciplina':'da apostila'}.`:''}`,accept:'Apagar',destructive:true});
+    remove.onclick=()=>confirmPeleja('Apagar esta tentativa?',async()=>{if(await removeSession(s))refreshSetupDetails();},{description:`${when} · ${modeLabel(s)} · ${s.correct}/${s.layout.questions.length}.${s.counted&&statsPlace()?` Ela sai também das estatísticas ${statsPlace()}.`:''}`,accept:'Apagar',destructive:true});
     const view=el('button',{type:'button',className:'solver-past-open',onclick:()=>openPast(s)},el('span',{textContent:when+' · '+modeLabel(s)+(s.counted?' · conta nas estatísticas':'')}),el('b',{textContent:`${s.correct}/${s.layout.questions.length}`}));
     view.setAttribute('aria-label',`Ver o resultado de ${when}: ${s.correct} de ${s.layout.questions.length}`);
     past.append(el('div',{className:'solver-past'},view,remove));
@@ -430,6 +443,8 @@ globalThis.PELEJA_INSTALL_SOLVER=({client,saveChange,allowed=()=>false})=>{
    list.append(li);
   });
   const content=el('div',{className:'solver-question'},el('p',{className:'solver-stem',textContent:item.question}),list);
+  // A question may carry one figure (exam scans: imaging, Doppler), only as an embedded image (data URL).
+  if(/^data:image\/(png|jpeg|webp);base64,/.test(item.image||''))content.insertBefore(el('img',{className:'solver-figure',src:item.image,alt:'Imagem da questão',loading:'lazy'}),list);
   // One row under the alternatives: the hint toggle (lamp + "Dica") on the left, "Sugerir alteração" on the right.
   const tools=el('div',{className:'solver-tools-row'});let hintPanel=null;
   if(item.hint){
@@ -512,6 +527,7 @@ globalThis.PELEJA_INSTALL_SOLVER=({client,saveChange,allowed=()=>false})=>{
    const r=await client.rpc('quiz_session_save',{p_id:session.id,p_answers:session.answers,p_elapsed:Math.round(elapsed()),p_finish:true});if(r.error)throw r.error;
    session={...session,status:'done',answered:r.data.answered,correct:r.data.correct,counted:r.data.counted,elapsedMs:Math.round(elapsed())};
    if(r.data.counted)recordRound(r.data);
+   if(material.kind==='simulation')session.simulationSaved=await saveSimulationResult();
    renderResult();
   }catch(error){startClock();toast(message(error),'info');}
   finally{busy=false;}
@@ -529,7 +545,19 @@ globalThis.PELEJA_INSTALL_SOLVER=({client,saveChange,allowed=()=>false})=>{
   saveChange(kind==='exam'?{kind:'session',round}:{kind:'round',id:sourceId,round},()=>{},null,()=>{Object.assign(host,before);render();toast('O resultado não entrou nas estatísticas. Sincronize e tente de novo.','info');});
   return true;
  }
- function recordRound({answered,correct}){addRound({kind:material.kind,sourceId:material.sourceId,subject:material.subject,sessionId:session.id,answered,correct,date:today()});}
+ // Simulado: a whole-list round with the key only at the end becomes the member's result in the simulado
+ // (ranking and performance by area), when the member has none yet. A result already there is never replaced.
+ async function saveSimulationResult(){
+  const e=typeof mockExams!=='undefined'&&mockExams.find(x=>x.sourceKey===material.sourceId),owner=getUser();
+  if(!e||!owner||e.c!=null||!e.questionNumbers?.length||cfg().reveal!=='end'||order().length!==questions.length||questions.length!==e.questionNumbers.length)return false;
+  const p_answers={};e.questionNumbers.forEach((n,i)=>{const o=answerOf(i).o;p_answers[n]=o==null?'-':LETTERS[o];});
+  try{
+   const r=await client.rpc('save_simulation_attempt_next',{p_key:e.sourceKey,p_mode:'answers',p_answers,p_correct:null,p_areas:{},p_basis:e.basis,p_owner:owner});
+   if(r.error||r.data?.saved!==true)throw r.error||Error('Confirmação incompleta');
+   onSimulationResult();return true;
+  }catch{toast('A prova foi salva aqui, mas não entrou como resultado do simulado. Lance pelo alvo do card.','info');return false;}
+ }
+ function recordRound({answered,correct}){if(material.kind==='simulation')return;addRound({kind:material.kind,sourceId:material.sourceId,subject:material.subject,sessionId:session.id,answered,correct,date:today()});}
  // On each load: every attempt the server counted must be in the statistics (e.g. a save that never
  // reached the account, a phone that closed right after finishing). Missing ones are added now.
  let reconciling=false;
@@ -539,6 +567,7 @@ globalThis.PELEJA_INSTALL_SOLVER=({client,saveChange,allowed=()=>false})=>{
    const r=await client.rpc('quiz_sessions_counted');if(r.error||!Array.isArray(r.data))return;
    for(const c of r.data){
     const d=new Date(c.finishedAt),date=`${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,'0')}-${String(d.getDate()).padStart(2,'0')}`;
+    if(c.simulationKey||(!c.examId&&!c.materialId))continue;
     const exam=c.examId?facultyRecords.find(e=>e.sourceId===c.examId):null;
     addRound(c.examId?{kind:'exam',subject:exam?.subject,sessionId:c.id,answered:c.answered,correct:c.correct,date}:{kind:'material',sourceId:c.materialId,sessionId:c.id,answered:c.answered,correct:c.correct,date});
    }
@@ -553,7 +582,7 @@ globalThis.PELEJA_INSTALL_SOLVER=({client,saveChange,allowed=()=>false})=>{
   const total=all.length,pct=Math.round(counts.right/total*100);
   $s('solverKicker').textContent=session.mode==='prova'?'RESULTADO DA PROVA':'RESULTADO DO TREINO';$s('solverProgress').hidden=true;
   const clockNote=session.clock==='timer'&&elapsed()>session.timerSeconds*1000?` · passou ${fmt(elapsed()-session.timerSeconds*1000)} do tempo`:'';
-  const head=el('div',{className:'solver-score'},el('div',{},el('span',{className:'solver-score-label',textContent:'Sua nota'}),el('strong',{},`${counts.right}/${total}`,el('small',{textContent:` (${pct}%)`}))),el('span',{className:'solver-note',textContent:`Tempo ${fmt(elapsed())}${clockNote}${session.counted?` · contou nas estatísticas ${material.kind==='exam'?'da disciplina':'da apostila'}`:''}`}));
+  const head=el('div',{className:'solver-score'},el('div',{},el('span',{className:'solver-score-label',textContent:'Sua nota'}),el('strong',{},`${counts.right}/${total}`,el('small',{textContent:` (${pct}%)`}))),el('span',{className:'solver-note',textContent:`Tempo ${fmt(elapsed())}${clockNote}${session.counted&&statsPlace()?` · contou nas estatísticas ${statsPlace()}`:''}${session.simulationSaved?' · virou o seu resultado no simulado':''}`}));
   const bar=el('div',{className:'solver-bar'});for(const k of ['right','wrong','skipped'])if(counts[k])bar.append(el('span',{className:k,style:`flex:${counts[k]}`}));
   const filters=el('div',{className:'solver-filters',role:'group'});filters.setAttribute('aria-label','Filtrar questões');
   const labels={all:'Todas',right:'Acertou',wrong:'Errou',skipped:'Pulou'};
@@ -579,7 +608,7 @@ globalThis.PELEJA_INSTALL_SOLVER=({client,saveChange,allowed=()=>false})=>{
  const leave=document.createElement('dialog');leave.id='solverLeave';leave.className='solver-leave';leave.setAttribute('aria-labelledby','solverLeaveTitle');
  leave.innerHTML='<h2 id="solverLeaveTitle">Sair antes de terminar?</h2><p id="solverLeaveText"></p><div class="solver-leave-actions"><button type="button" class="primary" id="solverKeep">Guardar progresso</button><button type="button" class="editor-cancel solver-danger" id="solverDiscard">Descartar e recomeçar depois</button><button type="button" class="editor-cancel" id="solverStay">Continuar respondendo</button></div>';
  dialog.append(leave);
- function finishClose(){leave.open&&leave.close();dialog.close();session=null;questions=[];pending=new Map();document.querySelector(dialog.dataset.openerKind==='exam'?`#facultyList [data-solve-exam="${dialog.dataset.opener}"]`:`#library [data-solve="${dialog.dataset.opener}"]`)?.focus();}
+ function finishClose(){leave.open&&leave.close();dialog.close();session=null;questions=[];pending=new Map();document.querySelector({exam:`#facultyList [data-solve-exam="${dialog.dataset.opener}"]`,simulation:`#mockList [data-solve-mock="${dialog.dataset.opener}"]`}[dialog.dataset.openerKind]||`#library [data-solve="${dialog.dataset.opener}"]`)?.focus();}
  async function close(){
   if(leave.open)return;
   const answered=session?.status==='active'?Object.values(session.answers).filter(a=>a.o!=null).length:0;
