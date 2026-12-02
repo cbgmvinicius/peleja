@@ -98,16 +98,17 @@ globalThis.PELEJA_INSTALL_SOLVER=({client,saveChange,allowed=()=>false,getUser=(
    const ready=reviewSetsFor(asExam(e)).length>0,label=ready?`Resolver questões de ${e.type} · ${e.subject}`:'Ainda não há questões desta prova';
    if(solve.getAttribute('aria-label')!==label){solve.setAttribute('aria-label',label);solve.title=ready?'Resolver questões da prova':label;solve.setAttribute('aria-disabled',String(!ready));solve.classList.toggle('is-empty',!ready);}
   }
-  // Simulado cards: "Resolver questões" only on simulados that have a list.
+  // Simulado cards: the button is always there, as on exam cards; dimmed until the simulado has a list.
   for(const card of document.querySelectorAll('#mockList .mock-card[data-mock]')){
-   const actions=card.querySelector('.actions'),e=typeof mockExams!=='undefined'&&mockExams.find(x=>x.id===card.dataset.mock);if(!actions)continue;
-   const ready=!!e&&setsFor(asSimulation(e)).length>0;let solve=actions.querySelector('[data-solve-mock]');
-   if(!ready){solve?.remove();continue;}
-   if(!solve){solve=el('button',{type:'button',className:'icon solve-action',title:'Resolver questões'});solve.dataset.solveMock=e.id;solve.setAttribute('aria-label',`Resolver questões de ${e.name}`);solve.innerHTML=ICON.solve;actions.prepend(solve);}
+   const actions=card.querySelector('.actions'),e=typeof mockExams!=='undefined'&&mockExams.find(x=>x.id===card.dataset.mock);if(!actions||!e)continue;
+   let solve=actions.querySelector('[data-solve-mock]');
+   if(!solve){solve=el('button',{type:'button',className:'icon solve-action'});solve.dataset.solveMock=e.id;solve.innerHTML=ICON.solve;actions.prepend(solve);}
+   const ready=setsFor(asSimulation(e)).length>0,label=ready?`Resolver questões de ${e.name}`:'Ainda não há questões deste simulado';
+   if(solve.getAttribute('aria-label')!==label){solve.setAttribute('aria-label',label);solve.title=ready?'Resolver questões':label;solve.setAttribute('aria-disabled',String(!ready));solve.classList.toggle('is-empty',!ready);}
   }
  }
  new MutationObserver(decorate).observe($('mockList'),{childList:true});
- $('mockList').addEventListener('click',event=>{const b=event.target.closest('[data-solve-mock]');if(!b)return;event.preventDefault();event.stopPropagation();open(asSimulation(mockExams.find(e=>e.id===b.dataset.solveMock)),b);});
+ $('mockList').addEventListener('click',event=>{const b=event.target.closest('[data-solve-mock]');if(!b)return;event.preventDefault();event.stopPropagation();if(b.getAttribute('aria-disabled')==='true'){toast('Ainda não há questões deste simulado.','info');return;}open(asSimulation(mockExams.find(e=>e.id===b.dataset.solveMock)),b);});
  new MutationObserver(decorate).observe($('library'),{childList:true,subtree:true});
  new MutationObserver(decorate).observe($('facultyList'),{childList:true,subtree:true});
  $('facultyList').addEventListener('click',event=>{const b=event.target.closest('[data-solve-exam]');if(!b)return;event.preventDefault();event.stopPropagation();if(b.getAttribute('aria-disabled')==='true'){toast('Ainda não há questões desta prova.','info');return;}open(asExam(facultyRecords.find(e=>e.id===b.dataset.solveExam)),b);});
