@@ -47,7 +47,10 @@ const optionText=li=>li.querySelector('.solver-text').textContent;
  {const p=await app();const {$,q,qa,calls}=p;
   const cards=qa('#mockList .mock-card');assert.equal(cards.length,2);
   const withSet=cards.find(c=>c.querySelector('h3').textContent==='IAMSPE 2026'),without=cards.find(c=>c!==withSet);
-  assert.ok(withSet.querySelector('[data-solve-mock]'),'the simulado with a list shows Resolver questões');assert.equal(without.querySelector('[data-solve-mock]'),null,'only where there is a list');
+  const live=withSet.querySelector('[data-solve-mock]'),dim=without.querySelector('[data-solve-mock]');
+  assert.ok(live,'the simulado with a list shows Resolver questões');assert.equal(live.getAttribute('aria-disabled'),'false');assert.ok(!live.classList.contains('is-empty'));
+  assert.ok(dim,'the simulado without a list shows the button too');assert.equal(dim.getAttribute('aria-disabled'),'true');assert.ok(dim.classList.contains('is-empty'));assert.equal(dim.title,'Ainda não há questões deste simulado');
+  dim.click();await tick(60);assert.equal($('solverDialog').open,false,'a dimmed button does not open the solver');
   withSet.querySelector('[data-solve-mock]').click();await tick(120);
   assert.equal($('solverDialog').open,true);assert.equal($('solverTitle').textContent,'Simulado · IAMSPE 2026');
   radio(p,'solverMode','prova');
@@ -68,12 +71,12 @@ const optionText=li=>li.querySelector('.solver-text').textContent;
   assert.equal(calls.filter(([n])=>n==='save_workspace').length,0,'no material or exam statistics');
  }
  {const p=await app({ownResult:true});const {$,q,qa,calls}=p;
-  q('[data-solve-mock]').click();await tick(120);
+  q('[data-solve-mock][aria-disabled="false"]').click();await tick(120);
   radio(p,'solverMode','prova');
   await tick();$('solverStart').click();await tick(100);
   for(let i=0;i<2;i++){qa('.solver-pick')[0].click();await tick();$('solverConfirm')&&!$('solverConfirm').disabled&&$('solverConfirm').click();await tick();(qa('#solverFoot button').find(b=>b.textContent==='Próxima')||qa('#solverFoot button').find(b=>b.textContent.startsWith('Finalizar'))).click();await tick(120);}
   if($('confirmDialog').open){$('confirmAccept').click();await tick(150);}
   assert.equal(calls.filter(([n])=>n==='save_simulation_attempt_next').length,0,'a result already there is never replaced');
  }
- console.log('PASS Simulado sets: solve button only on simulados with a list, figure shown, Prova round becomes the simulado result once');
+ console.log('PASS Simulado sets: solve button on every simulado (dimmed without a list), figure shown, Prova round becomes the simulado result once');
 })().catch(e=>{console.error(e);process.exitCode=1;}).finally(()=>setTimeout(()=>process.exit(),50));
