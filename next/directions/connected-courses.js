@@ -22,9 +22,8 @@ globalThis.PELEJA_INSTALL_COURSES=({writer,allowed,saveChange,client,getUser})=>
  };
  return {
   load:()=>catalog.load(),
-  get visible(){return visible;},
-  show(value){visible=value;$('navCourses').hidden=!value;if(!value&&!$('extraPage').hidden)showDashboard();},
-  reset(){catalog.reset();lastRemote=null;visible=true;$('navCourses').hidden=false;for(const watched of Object.values(extraWatched))watched.clear();extraActive=null;extraExpanded.clear();$('extraPage').replaceChildren();},
+  show(value){visible=value;},
+  reset(){catalog.reset();lastRemote=null;visible=true;for(const watched of Object.values(extraWatched))watched.clear();extraActive=null;extraExpanded.clear();$('extraPage').replaceChildren();},
   hydrate(remote){
    lastRemote=remote;catalog.hydrate(remote);restoreChecks();
    if(!$('extraPage').hidden){if(extraActive)renderExtraModules();else renderExtraLanding();}

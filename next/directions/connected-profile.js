@@ -34,9 +34,9 @@ globalThis.PELEJA_INSTALL_PROFILE=({client,getSession,getName,onName,onReload})=
  // Study period (connected-period.js builds the panel), under Conta.
  const periodPanel=globalThis.PELEJA_PERIOD_SETTINGS;
  if(periodPanel){$('securityEdit').insertAdjacentHTML('afterend','<button type="button" id="periodSettingsEdit" aria-pressed="false"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m3 9 9-5 9 5-9 5-9-5ZM7 12v5c3 3 7 3 10 0v-5"/></svg><span>Período</span></button>');security.after(periodPanel);panels.period=periodPanel;buttons.period=$('periodSettingsEdit');$('periodSettingsEdit').onclick=()=>selectPanel('period');}
- // Privacy: how you appear in every ranking (Painel, Ranking page, Pomodoro). Saved right away.
+ // Privacy: how you appear in every ranking (Painel, Ranking pages, Pomodoro). Saved right away.
  const privacyPanel=document.createElement('section');privacyPanel.id='privacyPanel';privacyPanel.hidden=true;privacyPanel.className='settings-section';
- privacyPanel.innerHTML='<h2 class="settings-panel-title">Privacidade</h2><div class="settings-card"><h3>Nos rankings</h3><p class="settings-card-note">Vale para o comparativo do Painel, a página Ranking e o ranking do Pomodoro.</p><div class="privacy-options" role="radiogroup" aria-label="Como aparecer nos rankings"></div><p class="privacy-feedback" id="privacyFeedback" role="status"></p></div>';
+ privacyPanel.innerHTML='<h2 class="settings-panel-title">Privacidade</h2><div class="settings-card"><h3>Nos rankings</h3><p class="settings-card-note">Vale para o comparativo do Painel e todos os rankings.</p><div class="privacy-options" role="radiogroup" aria-label="Como aparecer nos rankings"></div><p class="privacy-feedback" id="privacyFeedback" role="status"></p></div>';
  const PRIVACY=[['visible','Com meu nome e foto','Como sempre foi.'],['anonymous','Como Anônimo','Sem foto e com o nome “Anônimo”.'],['hidden','Não participar','Você não aparece nem vê os rankings.']];
  let privacyMode='visible',privacyBusy=false;
  const privacyOptions=privacyPanel.querySelector('.privacy-options');

@@ -6,13 +6,13 @@ globalThis.PELEJA_INSTALL_PERIOD=({client,getUser,ready,onChange})=>{
  app.insertAdjacentHTML('beforeend',`<dialog id="periodDialog" class="settings-dialog" aria-labelledby="periodTitle"><div class="settings-heading"><h2 id="periodTitle">Em que período você está?</h2></div><p id="periodNote"></p><div class="privacy-options" role="radiogroup" aria-labelledby="periodTitle"></div><p class="privacy-feedback" role="status"></p></dialog>`);
  const dialog=$('periodDialog'),panel=document.createElement('section');
  panel.id='periodPanel';panel.hidden=true;panel.className='settings-section';
- panel.innerHTML='<h2 class="settings-panel-title">Período</h2><div class="settings-card"><h3>Seu período</h3><p class="settings-card-note">A Faculdade (biblioteca, provas e ranking) mostra só este período. Seu histórico dos outros continua salvo: volte a eles por aqui.</p><div class="privacy-options" role="radiogroup" aria-label="Seu período"></div><p class="privacy-feedback" role="status"></p></div>';
+ panel.innerHTML='<h2 class="settings-panel-title">Período</h2><div class="settings-card"><h3>Seu período</h3><p class="settings-card-note">Biblioteca, Provas e Ranking mostram só este período. Seu histórico dos outros continua salvo: volte a eles por aqui.</p><div class="privacy-options" role="radiogroup" aria-label="Seu período"></div><p class="privacy-feedback" role="status"></p></div>';
  globalThis.PELEJA_PERIOD_SETTINGS=panel;
  const hosts=[dialog,panel];
  const feedback=text=>hosts.forEach(h=>{h.querySelector('.privacy-feedback').textContent=text;});
  function draw(){
   for(const host of hosts)host.querySelector('.privacy-options').replaceChildren(...options.map(n=>{const b=document.createElement('button');b.type='button';b.setAttribute('role','radio');b.setAttribute('aria-checked',String(n===current));b.dataset.period=n;b.disabled=busy;b.innerHTML='<span class="privacy-dot" aria-hidden="true"></span><span><strong></strong></span>';b.querySelector('strong').textContent=ordinal(n);return b;}));
-  $('periodNote').textContent=(options.length===1?`Por enquanto, só o ${ordinal(options[0])} tem material. `:'')+'A Faculdade mostra só o período escolhido. Dá para mudar em Configurações.';
+  $('periodNote').textContent=(options.length===1?`Por enquanto, só o ${ordinal(options[0])} tem material. `:'')+'Biblioteca, Provas e Ranking mostram só o período escolhido. Dá para mudar em Configurações.';
   document.querySelector('#subjectForm .editor-kicker').textContent='BIBLIOTECA'+(current?` · ${ordinal(current).toUpperCase()}`:'');
   document.querySelector('#facultyForm .editor-kicker').textContent='FACULDADE'+(current?` · ${ordinal(current).toUpperCase()}`:'');
  }

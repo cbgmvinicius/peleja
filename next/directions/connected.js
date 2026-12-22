@@ -176,7 +176,7 @@
   const pageRoutes={painel:['dashboardPage',showDashboard],biblioteca:['libraryPage',showLibraryPage],provas:['facultyPage',showFacultyPage],pomodoro:['pomodoroPage',showPomodoro],simulados:['mockPage',showMocks],ranking:['performancePage',showGeneralRanking],'ranking-faculdade':['collegeRankingPage',showCollegeRanking],cursos:['extraPage',showExtraCourses]};
   function restoreRoute(hash){
    let parts;try{parts=hash.replace(/^#/,'').split('/').map(decodeURIComponent);}catch{parts=[];}
-   const route=Object.hasOwn(pageRoutes,parts[0])&&!(parts[0]==='cursos'&&!courses.visible)?parts[0]:'painel';pageRoutes[route][1]();
+   const route=Object.hasOwn(pageRoutes,parts[0])&&PELEJA_SECTIONS.opens(pageRoutes[parts[0]][0])?parts[0]:'painel';pageRoutes[route][1]();
    if(route==='cursos'&&parts[1]&&extraAllowed(parts[1]))openExtraCourse(parts[1]);
    if(route==='biblioteca'&&parts[1]){const subject=data.find(m=>m.sourceId===parts[1]);if(subject)revealFacultyTopic(subject.code);}
   }
@@ -200,7 +200,7 @@
     if(access.error||access.data!==true)throw Error('Sua conta ainda não está autorizada.');
     if(profile.error)throw profile.error;if(remote.error)throw remote.error;
     confirmedPrefs={dark:false,motion:true,...remote.data.payload?.preferences?.pelejaNext};Object.assign(previewPrefs,confirmedPrefs);applyPreviewPrefs();
-    period.load(studyPeriod?.data);courses.show(extras?.data?.extra_courses!==false);hydrate(remote.data);
+    period.load(studyPeriod?.data);const allowed=extras?.data?.extra_courses!==false;courses.show(allowed);PELEJA_SECTIONS.allow(allowed);hydrate(remote.data);
     profileName=profile.data?.display_name||'Conta';isAdmin=profile.data?.role==='admin';app.dataset.previewRole=isAdmin?'admin':'participant';
     $('profile').textContent=(profile.data?.display_name||'Conta').slice(0,1).toLocaleUpperCase('pt-BR');$('profile').setAttribute('aria-label',`Perfil de ${profile.data?.display_name||'usuário'}`);
     $('refresh').title='Sincronizar';$('refresh').setAttribute('aria-label','Sincronizar');
