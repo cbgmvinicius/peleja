@@ -678,11 +678,11 @@
  addEventListener('online',()=>flush());
 
  // ---------- navigation ----------
- const others=['dashboardPage','libraryPage','facultyPage','mockPage','performancePage','extraPage'];
+ const others=['dashboardPage','libraryPage','facultyPage','mockPage','performancePage','collegeRankingPage','extraPage'];
  function showPomodoro({quiet=false}={}){
   try{closeMenus?.();closeFacultyMenu?.();hideMockPages?.();hideExtraCourses?.();hideDashboard?.();}catch{}
   for(const id of [...others,'facultyDemo'])if($(id))$(id).hidden=true;
-  for(const b of document.querySelectorAll('.app header nav button')){b.classList.remove('selected');b.removeAttribute('aria-current');}
+  for(const b of document.querySelectorAll('.app header nav button,#sectionTabs button')){b.classList.remove('selected');b.removeAttribute('aria-current');}
   page.hidden=false;$('navPomodoro')?.classList.add('selected');$('navPomodoro')?.setAttribute('aria-current','page');
   advance();render();
   if(!quiet&&typeof motion==='function')motion(page,[{opacity:0,transform:'translateY(6px)'},{opacity:1,transform:'none'}],{duration:220});

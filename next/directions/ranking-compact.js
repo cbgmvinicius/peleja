@@ -2,7 +2,7 @@
 // with "⋯" where rows are skipped and a "Ver todos (N)" button. Applies to the Painel comparison,
 // the Ranking page table and each simulado's classification (the Pomodoro ranking does it itself).
 (()=>{
- const LISTS=[['#dashboardRanking .dashboard-ranking','li'],['#rankingContent .ranking-table tbody','tr'],['.mock-comparison ol','li']];
+ const LISTS=[['#dashboardRanking .dashboard-ranking','li'],['#rankingContent .ranking-table tbody','tr'],['#collegeRankingContent .ranking-table tbody','tr'],['.mock-comparison ol','li']];
  const expanded=new Set();
  const keyOf=(list,sel)=>sel+'|'+(list.closest('[id]')?.id||'');
  function compact(list,rowSel,sel){
@@ -49,9 +49,9 @@
  function abstain(){
   const on=globalThis.PELEJA_MY_PRIVACY==='hidden';
   document.querySelector('.dashboard-comparison')?.toggleAttribute('data-abstained',on);
-  if(on)for(const box of document.querySelectorAll('#rankingContent,.mock-comparison'))if(!box.querySelector(':scope > .rank-abstained'))box.innerHTML=NOTE;
+  if(on)for(const box of document.querySelectorAll('#rankingContent,#collegeRankingContent,.mock-comparison'))if(!box.querySelector(':scope > .rank-abstained'))box.innerHTML=NOTE;
  }
  const markOwn=markPrivacy;markPrivacy=()=>{abstain();markOwn();};
- globalThis.PELEJA_MARK_PRIVACY=()=>{markPrivacy();if(globalThis.PELEJA_MY_PRIVACY!=='hidden')globalThis.renderGeneralRanking?.();};
+ globalThis.PELEJA_MARK_PRIVACY=()=>{markPrivacy();if(globalThis.PELEJA_MY_PRIVACY!=='hidden'){globalThis.renderGeneralRanking?.();globalThis.renderCollegeRanking?.();}};
  globalThis.PELEJA_COMPACT_RANKINGS=scan;
 })();

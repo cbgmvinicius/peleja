@@ -90,10 +90,10 @@ const saved0=structuredClone(board.rows);
 // Ranking page privacy (applied to the loaded data).
 {
  const {applyRankingPrivacy}=require('../next/access/simulations.js');
- const src={profiles:[{id:'me',display_name:'Eu'},{id:'a',display_name:'Ana'},{id:'h',display_name:'Hugo'}],photos:[{user_id:'a',image_data:'x'},{user_id:'h',image_data:'y'}],results:[{user_id:'a'},{user_id:'h'},{user_id:'me'}],university:[{user_id:'h'}],materials:[{user_id:'a'}],materialExams:{types:[],rows:[{user_id:'h'},{user_id:'a'}]}};
+ const src={profiles:[{id:'me',display_name:'Eu'},{id:'a',display_name:'Ana'},{id:'h',display_name:'Hugo'}],photos:[{user_id:'a',image_data:'x'},{user_id:'h',image_data:'y'}],results:[{user_id:'a'},{user_id:'h'},{user_id:'me'}],university:[{user_id:'h'}],facultyMaterials:[{user_id:'h'},{user_id:'a'}]};
  const out=applyRankingPrivacy(src,'me',[{userId:'a',mode:'anonymous'},{userId:'h',mode:'hidden'},{userId:'me',mode:'hidden'}]);
  assert.deepEqual(out.profiles.map(p=>p.display_name),['Eu','Anônimo']);assert.equal(out.photos.length,0);
- assert.deepEqual(out.results.map(r=>r.user_id),['a','me']);assert.equal(out.university.length,0);assert.deepEqual(out.materialExams.rows.map(r=>r.user_id),['a']);
+ assert.deepEqual(out.results.map(r=>r.user_id),['a','me']);assert.equal(out.university.length,0);assert.deepEqual(out.facultyMaterials.map(r=>r.user_id),['a']);
  console.log('PASS ranking page privacy: anonymous loses name and photo, hidden leaves every list, you always keep your row');
 }
 // Supabase query builders are thenables without .catch: loading must not depend on .catch existing.
@@ -101,7 +101,7 @@ const saved0=structuredClone(board.rows);
  const {loadSimulationData}=require('../next/access/simulations.js');
  const thenable=value=>({then:(ok,ko)=>Promise.resolve(value).then(ok,ko)});
  const query=()=>{const q={select:()=>q,order:()=>q,eq:()=>q,range:()=>thenable({data:[]})};return q;};
- const client={from:()=>query(),rpc:name=>thenable(name==='material_exam_results'?{data:{types:[],rows:[]}}:name==='ranking_privacy_list'?{data:[{userId:'x',mode:'hidden'}]}:{data:name==='simulation_bases'?{}:[]})};
+ const client={from:()=>query(),rpc:name=>thenable(name==='ranking_privacy_list'?{data:[{userId:'x',mode:'hidden'}]}:{data:name==='simulation_bases'?{}:[]})};
  const source=await loadSimulationData(client,'me');
  assert.ok(Array.isArray(source.results));
  console.log('PASS simulations load with Supabase-style thenables (no .catch)');
