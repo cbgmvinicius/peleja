@@ -39,7 +39,7 @@ async function app(){
  $('navLibrary').click();await tick();assert.equal($('pomodoroPage').hidden,true);assert.equal($('libraryPage').hidden,false);
  $('navPomodoro').click();await tick();
  assert.ok(w.document.querySelector('.mobile-tabs [data-target=navPomodoro]'));assert.equal(w.document.querySelector('.mobile-tabs [data-target=navMocks]'),null);
- assert.ok(w.document.querySelector('.mobile-sheet [data-target=navMocks]'));
+ assert.ok(w.document.querySelector('.mobile-tabs [data-target=navPrep]'));assert.ok(w.document.querySelector('.mobile-sheet [data-target=navCourses]'));
 
  // Idle, like Sessions: invitation in the ring, duration cards, Som | Play | Séries.
  assert.match($('pomoSetLine').textContent,/Aperte o play/);assert.equal($('pomoConfig').hidden,false);assert.equal($('pomoGoal').hidden,true);
