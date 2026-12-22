@@ -55,7 +55,7 @@ for(const select of root.querySelectorAll('.filters select,.editor-field select'
   if(filterControls.some(control=>control.select===select))continue;
   const wrap=document.createElement('div');wrap.className='filter-select';select.before(wrap);wrap.append(select);select.classList.add('native-filter-select');select.tabIndex=-1;select.setAttribute('aria-hidden','true');
   const button=document.createElement('button');button.type='button';button.id=`${select.id}Trigger`;button.className='filter-select-trigger';button.setAttribute('role','combobox');button.setAttribute('aria-haspopup','listbox');button.setAttribute('aria-expanded','false');button.setAttribute('aria-controls',filterPopup.id);
-  const label=document.createElement('span');button.append(label);const arrow=document.createElement('span');arrow.className='filter-select-arrow';arrow.setAttribute('aria-hidden','true');arrow.innerHTML='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"><path d="m7 10 5 5 5-5"/></svg>';button.append(arrow);wrap.append(button);
+  const label=document.createElement('span');button.append(label);const arrow=document.createElement('span');arrow.className='filter-select-arrow';arrow.setAttribute('aria-hidden','true');arrow.innerHTML='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="m7 10 5 5 5-5"/></svg>';button.append(arrow);wrap.append(button);
   const control={select,button,label,active:select.selectedIndex};filterControls.push(control);button.onclick=()=>showFilterOptions(control);
   button.onkeydown=event=>{
     const enabled=[...select.options].map((o,i)=>o.disabled?-1:i).filter(i=>i>=0);

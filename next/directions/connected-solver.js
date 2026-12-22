@@ -9,20 +9,20 @@ globalThis.PELEJA_INSTALL_SOLVER=({client,saveChange,allowed=()=>false,getUser=(
  const LETTERS='ABCDEFGHIJKLMNOPQRST',EASE='cubic-bezier(.22,1,.36,1)';
  const el=(tag,props={},...children)=>{const node=Object.assign(document.createElement(tag),props);node.append(...children);return node;};
  const ICON={
-  solve:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5.5 4.5h13A2.5 2.5 0 0 1 21 7v8a2.5 2.5 0 0 1-2.5 2.5H11l-4.6 3.4c-.4.3-.9 0-.9-.5v-2.9h0A2.5 2.5 0 0 1 3 15V7a2.5 2.5 0 0 1 2.5-2.5Z"/><path d="M9.9 9.2a2.2 2.2 0 1 1 3.1 2c-.6.3-1 .8-1 1.4v.3"/><circle cx="12" cy="15.2" r="1" fill="currentColor" stroke="none"/></svg>',
-  cut:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="18.6" cy="7.4" r="2.6"/><circle cx="18.6" cy="16.6" r="2.6"/><path d="M16.4 15.1 12.6 12 3.4 8.1"/><path d="M16.4 8.9 12.6 12 3.4 15.9"/><path d="M1 12h9.4" stroke-dasharray="0.1 3.1" stroke-width="2.4"/></svg>',
-  hint:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 18h6M10 21h4M12 3a6 6 0 0 0-3.6 10.8c.6.5 1 1.2 1 2V16h5.2v-.2c0-.8.4-1.5 1-2A6 6 0 0 0 12 3Z"/></svg>',
+  solve:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5.5 4.5h13A2.5 2.5 0 0 1 21 7v8a2.5 2.5 0 0 1-2.5 2.5H11l-4.6 3.4c-.4.3-.9 0-.9-.5v-2.9h0A2.5 2.5 0 0 1 3 15V7a2.5 2.5 0 0 1 2.5-2.5Z"/><path d="M9.9 9.2a2.2 2.2 0 1 1 3.1 2c-.6.3-1 .8-1 1.4v.3"/><circle cx="12" cy="15.2" r="1" fill="currentColor" stroke="none"/></svg>',
+  cut:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="18.6" cy="7.4" r="2.6"/><circle cx="18.6" cy="16.6" r="2.6"/><path d="M16.4 15.1 12.6 12 3.4 8.1"/><path d="M16.4 8.9 12.6 12 3.4 15.9"/><path d="M1 12h9.4" stroke-dasharray="0.1 3.1" stroke-width="2.4"/></svg>',
+  hint:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 18h6M10 21h4M12 3a6 6 0 0 0-3.6 10.8c.6.5 1 1.2 1 2V16h5.2v-.2c0-.8.4-1.5 1-2A6 6 0 0 0 12 3Z"/></svg>',
   right:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m5 12.5 4.5 4.5L19 7.5"/></svg>',
-  pencil:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4.5 19.5l1-4.2L15.8 5a2 2 0 0 1 2.9 0l.3.3a2 2 0 0 1 0 2.9L8.7 18.5Z"/><path d="M13.8 7l3.2 3.2"/></svg>',
-  trash:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 7h14M10 11v6M14 11v6M7 7l1 12h8l1-12M9 7V4h6v3"/></svg>',
-  target:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="5"/><path d="M10.3 10.3l3.4 3.4M13.7 10.3l-3.4 3.4"/></svg>',
-  check:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m5 12.5 4.5 4.5L19 7.5"/></svg>',
+  pencil:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4.5 19.5l1-4.2L15.8 5a2 2 0 0 1 2.9 0l.3.3a2 2 0 0 1 0 2.9L8.7 18.5Z"/><path d="M13.8 7l3.2 3.2"/></svg>',
+  trash:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 7h14M10 11v6M14 11v6M7 7l1 12h8l1-12M9 7V4h6v3"/></svg>',
+  target:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="5"/><path d="M10.3 10.3l3.4 3.4M13.7 10.3l-3.4 3.4"/></svg>',
+  check:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m5 12.5 4.5 4.5L19 7.5"/></svg>',
   wrong:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M7 7l10 10M17 7 7 17"/></svg>'
  };
  let pending=new Map(),hintOpen=new Set(),sets=[],material=null,setInfo=null,questions=[],session=null,history=[],position=0,screen='setup',reviewing=false;
  let clockStart=0,clockBase=0,clockTimer=0,saveTimer=0,busy=false,resultFilter='all';
  const dialog=document.createElement('dialog');dialog.id='solverDialog';dialog.className='solver';dialog.setAttribute('aria-labelledby','solverTitle');
- dialog.innerHTML='<div class="solver-shell"><header class="solver-top"><div class="solver-place"><span class="editor-kicker" id="solverKicker"></span><h2 id="solverTitle"></h2></div><button type="button" class="solver-clock" id="solverClock" hidden></button><button type="button" class="icon" id="solverClose" aria-label="Fechar">✕</button></header><div class="solver-progress" id="solverProgress" hidden><span></span></div><div class="solver-body" id="solverBody"></div><footer class="solver-foot editor-footer" id="solverFoot"></footer></div>';
+ dialog.innerHTML='<div class="solver-shell"><header class="solver-top"><div class="solver-place"><span class="editor-kicker" id="solverKicker"></span><h2 id="solverTitle"></h2></div><button type="button" class="solver-clock" id="solverClock" hidden></button><button type="button" class="icon" id="solverClose" aria-label="Fechar"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="m7 7 10 10M7 17 17 7"/></svg></button></header><div class="solver-progress" id="solverProgress" hidden><span></span></div><div class="solver-body" id="solverBody"></div><footer class="solver-foot editor-footer" id="solverFoot"></footer></div>';
  app.append(dialog);
  const $s=id=>dialog.querySelector('#'+id);
  const message=error=>String(error?.message||error||'').replace(/^Error:\s*/,'')||'Não foi possível concluir. Tente novamente.';
@@ -218,7 +218,7 @@ globalThis.PELEJA_INSTALL_SOLVER=({client,saveChange,allowed=()=>false,getUser=(
   const b=el('button',{type:'button',className:'icon solver-rename-like solver-list-delete',title:'Apagar lista',innerHTML:ICON.trash});b.setAttribute('aria-label',`Apagar ${s.title}`);
   b.onclick=e=>{e.preventDefault();e.stopPropagation();confirmPeleja('Apagar esta lista?',async()=>{
    const r=await client.rpc('delete_question_set',{p_id:s.id});if(r.error){toast(message(r.error),'info');return;}
-   sets=sets.filter(x=>x.id!==s.id);toast('Lista apagada','trash');
+   sets=sets.filter(x=>x.id!==s.id);acknowledge('Lista apagada');
    if(setInfo?.id===s.id)setInfo=setsFor(material)[0]||null;
    if(!setInfo&&!reviewSetsFor(material).length){finishClose();return;}
    renderSetup();
@@ -234,7 +234,7 @@ globalThis.PELEJA_INSTALL_SOLVER=({client,saveChange,allowed=()=>false,getUser=(
    const title=input.value.trim();if(!title){input.focus();return;}
    if(title===s.title){renderSetup();return;}
    try{const r=await client.rpc('question_set_update',{p_id:s.id,p_title:title,p_questions:null});if(r.error)throw r.error;
-    for(const x of sets)if(x.id===s.id)x.title=title;if(setInfo.id===s.id)setInfo={...setInfo,title};toast('Nome da lista salvo','check');renderSetup();}
+    for(const x of sets)if(x.id===s.id)x.title=title;if(setInfo.id===s.id)setInfo={...setInfo,title};acknowledge('Nome da lista salvo');renderSetup();}
    catch(error){toast(message(error),'info');}
   };
   input.onkeydown=e=>{if(e.key==='Enter'){e.preventDefault();save();}if(e.key==='Escape'){e.preventDefault();e.stopPropagation();renderSetup();}};
@@ -365,7 +365,7 @@ globalThis.PELEJA_INSTALL_SOLVER=({client,saveChange,allowed=()=>false,getUser=(
   try{
    const r=await client.rpc('quiz_session_delete',{p_id:s.id});if(r.error)throw r.error;
    if(r.data?.counted)removeRound(s.id);
-   toast(s.status==='active'?'Progresso descartado':'Tentativa apagada','trash');return true;
+   acknowledge(s.status==='active'?'Progresso descartado':'Tentativa apagada');return true;
   }catch(error){toast(message(error),'info');return false;}
  }
  // Where a target's result counts: the material's rounds, or (whole exam) the discipline's rounds.

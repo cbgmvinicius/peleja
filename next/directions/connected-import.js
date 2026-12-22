@@ -93,14 +93,14 @@ globalThis.PELEJA_INSTALL_IMPORT=({client,allowed})=>{
   host.append(el('p',{className:'import-sets-title',textContent:`${t.kind==='exam'?'Já nesta prova':'Já nesta apostila'} · ${list.length} ${list.length===1?'conjunto':'conjuntos'}`}));
   for(const s of list){
    const remove=el('button',{type:'button',className:'icon',title:'Apagar conjunto'},el('span',{className:'sr-only',textContent:`Apagar ${s.title}`}));
-   remove.insertAdjacentHTML('beforeend','<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 7h14M10 11v6M14 11v6M7 7l1 12h8l1-12M9 7V4h6v3"/></svg>');
+   remove.insertAdjacentHTML('beforeend','<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 7h14M10 11v6M14 11v6M7 7l1 12h8l1-12M9 7V4h6v3"/></svg>');
    remove.onclick=()=>confirmPeleja('Apagar conjunto?',async()=>{
     const result=await client.rpc('delete_question_set',{p_id:s.id});
     if(result.error){toast(message(result.error),'info');return;}
-    toast('Conjunto apagado','info');await loadSets();
+    acknowledge('Conjunto apagado');await loadSets();
    },{description:`“${s.title}” e suas ${s.count} ${s.count===1?'questão':'questões'} saem do Peleja.`,accept:'Apagar',destructive:true});
    const edit=el('button',{type:'button',className:'icon',title:'Editar conjunto',onclick:()=>{close(true);globalThis.PELEJA_EDIT_SET?.(s.id);}},el('span',{className:'sr-only',textContent:`Editar ${s.title}`}));
-   edit.insertAdjacentHTML('beforeend','<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4.5 19.5l1-4.2L15.8 5a2 2 0 0 1 2.9 0l.3.3a2 2 0 0 1 0 2.9L8.7 18.5Z"/></svg>');
+   edit.insertAdjacentHTML('beforeend','<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4.5 19.5l1-4.2L15.8 5a2 2 0 0 1 2.9 0l.3.3a2 2 0 0 1 0 2.9L8.7 18.5Z"/></svg>');
    host.append(el('div',{className:'import-set'},el('span',{textContent:s.title}),el('small',{textContent:`${s.count} ${s.count===1?'questão':'questões'}`}),edit,remove));
   }
  }

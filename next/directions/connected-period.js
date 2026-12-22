@@ -27,7 +27,7 @@ globalThis.PELEJA_INSTALL_PERIOD=({client,getUser,ready,onChange})=>{
   try{
    const r=await client.rpc('study_period_set',{p_period:n});if(r.error)throw r.error;
    if(owner!==getUser())return;
-   load(r.data);if(dialog.open)dialog.close();onChange();toast(`Mostrando o ${ordinal(n)}`,'check');
+   load(r.data);if(dialog.open)dialog.close();onChange();acknowledge(`Mostrando o ${ordinal(n)}`);
   }catch{if(owner===getUser())feedback('Não foi possível salvar. Tente novamente.');}
   finally{busy=false;draw();}
  }

@@ -6,7 +6,7 @@
  const $=id=>document.getElementById(id);
  const now=()=>globalThis.PELEJA_NOW?.()??Date.now();
  const el=(tag,props={},...children)=>{const n=Object.assign(document.createElement(tag),props);n.append(...children);return n;};
- const icon=path=>`<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${path}</svg>`;
+ const icon=path=>`<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${path}</svg>`;
  const I={
   play:'<path d="M8 5.5v13c0 .8.9 1.3 1.5.8l10-6.5c.6-.4.6-1.2 0-1.6l-10-6.5C8.9 4.2 8 4.7 8 5.5Z" fill="currentColor" stroke="none"/>',
   pause:'<rect x="6.5" y="5" width="4" height="14" rx="1.4" fill="currentColor" stroke="none"/><rect x="13.5" y="5" width="4" height="14" rx="1.4" fill="currentColor" stroke="none"/>',
@@ -409,7 +409,7 @@
  <div class="pomo-taskline" id="pomoTaskLine"><button type="button" class="pomo-task" id="pomoTask"><span id="pomoTaskName"></span><span class="pomo-task-edit">${icon(I2.pencil)}</span></button>
   <div class="pomo-meta"><span class="pomo-status" id="pomoStatus"><i></i><span></span></span><button type="button" class="pomo-sound-chip" id="pomoSoundChip"></button><button type="button" class="pomo-sound-chip pomo-notes-chip" id="pomoNotesChip"></button></div></div>
  <div class="pomo-ring-wrap"><svg class="pomo-ring" id="pomoRing" viewBox="0 0 300 300" aria-hidden="true"><circle class="pomo-track" cx="150" cy="150" r="128"/><path class="pomo-progress" id="pomoProgress" d=""/></svg>
- <div class="pomo-center"><span class="pomo-mode" id="pomoMode">Foco</span><strong id="pomoTime" aria-live="off">25:00</strong><span class="pomo-set-line" id="pomoSetLine"></span><p class="pomo-flash" id="pomoIdleLabel" hidden></p><button type="button" class="pomo-flow-break" id="pomoFlowBreak" hidden><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 8h11v6a5 5 0 0 1-5 5h-1a5 5 0 0 1-5-5Z"/><path d="M16 9.5h1.5a2.5 2.5 0 0 1 0 5H16"/></svg><span>Começar pausa</span></button></div></div>
+ <div class="pomo-center"><span class="pomo-mode" id="pomoMode">Foco</span><strong id="pomoTime" aria-live="off">25:00</strong><span class="pomo-set-line" id="pomoSetLine"></span><p class="pomo-flash" id="pomoIdleLabel" hidden></p><button type="button" class="pomo-flow-break" id="pomoFlowBreak" hidden><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 8h11v6a5 5 0 0 1-5 5h-1a5 5 0 0 1-5-5Z"/><path d="M16 9.5h1.5a2.5 2.5 0 0 1 0 5H16"/></svg><span>Começar pausa</span></button></div></div>
  <div class="pomo-swap">
   <div class="pomo-plan-wrap" id="pomoConfig" role="group" aria-label="Plano da sessão"><div class="pomo-plan"><button type="button" data-duration="focus"><span class="pomo-plan-icon">${icon(I2.stopwatch)}</span><span><b id="pomoFocusMin"></b><small>foco</small></span></button><button type="button" data-duration="short"><span class="pomo-plan-icon">${icon(I2.cup)}</span><span><b id="pomoShortMin"></b><small>pausa</small></span></button></div>
   <div class="pomo-plan-chips"><span class="pomo-plan-chip" id="pomoPlanSets">${icon(I2.stack)}<span id="pomoChipSets"></span></span><span class="pomo-plan-chip" id="pomoChipFocus">${icon(I.clock)}<span></span></span><span class="pomo-plan-chip" id="pomoChipEnd">${icon(I.flag)}<span class="pomo-chip-long"></span><span class="pomo-chip-short" aria-hidden="true"></span></span></div></div>
@@ -546,7 +546,7 @@
  // The focus in progress is saved under the new name when it ends.
  function renameTask(){
   const input=el('input',{type:'text',maxLength:80,value:state.task,placeholder:'Ex.: Hematologia, PR2.2, Revisão…',id:'pomoTaskInput',autocomplete:'off'});
-  const done=()=>{const name=input.value.trim().slice(0,80);if(name!==state.task){state.task=name;touch();applied();updateOngoing();globalThis.toast?.('Tarefa trocada','edit');}dialog.close();};
+  const done=()=>{const name=input.value.trim().slice(0,80);if(name!==state.task){state.task=name;touch();applied();updateOngoing();globalThis.acknowledge?.('Tarefa trocada');}dialog.close();};
   const clear=el('button',{type:'button',className:'pomo-input-clear',innerHTML:icon(I2.close),onclick:()=>{input.value='';input.focus();clear.hidden=true;}});clear.setAttribute('aria-label','Limpar');clear.hidden=!input.value;
   const setTask=el('button',{type:'button',className:'pomo-input-go',id:'pomoSetTask',textContent:'Ok',onclick:done});
   input.oninput=()=>{clear.hidden=!input.value;};input.onkeydown=e=>{if(e.key==='Enter'){e.preventDefault();done();}};
@@ -578,7 +578,7 @@
    action.onclick=()=>{
     if(!name||(match&&!changed))return;
     if(match)Object.assign(match,configOf());else state.templates=[{id:crypto.randomUUID(),name:name.slice(0,80),...configOf()},...state.templates].slice(0,20);
-    save();syncRoutines();drawList();sync();globalThis.toast?.(match?'Rotina atualizada':'Rotina salva','check');
+    save();syncRoutines();drawList();sync();globalThis.acknowledge?.(match?'Rotina atualizada':'Rotina salva');
    };
   }
   input.oninput=sync;input.onkeydown=e=>{if(e.key==='Enter'){e.preventDefault();setTask.click();}};

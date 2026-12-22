@@ -31,7 +31,7 @@ function clearQuestionCelebration(immediate=true){
 function celebrateQuestionRound(round){
   clearQuestionCelebration();
   const button=[...document.querySelectorAll('[data-questions]')].find(b=>b.dataset.questions===questionsCode);
-  toast(`Rodada salva · ${Math.round(round.c/round.q*100)}% de acertos`,'target');
+  acknowledge(`Rodada salva · ${Math.round(round.c/round.q*100)}% de acertos`,'target',onScreen(button));
   if(!button)return;
   questionCelebrationButton=button;button.classList.add('question-completed');
   button.innerHTML=svg('check');celebrateStudy(button,button);
@@ -83,7 +83,7 @@ function resetQuestionFields(round=null){
 function renderQuestionHistory(){
   const m=currentQuestionSubject(),base=m.questionBase||{q:m.q,c:m.c,w:m.w};
   const rounds=[...(m.questionRounds||[])].sort((a,b)=>(b.date||'').localeCompare(a.date||'')||b.id.localeCompare(a.id));
-  $('questionsHistory').innerHTML=rounds.map(r=>`<div class="question-round"><div>${!questionsCode?`<div class="question-round-scope">${escapeHtml(r.subject)}${r.specialty?' · '+escapeHtml(r.specialty):''}</div>`:''}<strong>${escapeHtml(r.date?new Date(r.date+'T12:00:00').toLocaleDateString('pt-BR'):'Sem data')}</strong><p>${r.q} questões · ${r.c} acertos · ${r.w} erros</p></div><div class="question-round-actions"><button class="icon" type="button" data-round-edit="${r.id}" aria-label="Editar rodada de ${escapeHtml(r.date)}" title="Editar rodada"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" aria-hidden="true"><path d="m15 4 5 5-11 11H4v-5ZM13 6l5 5"/></svg></button><button class="icon" type="button" data-round-delete="${r.id}" aria-label="Excluir rodada de ${escapeHtml(r.date)}" title="Excluir rodada"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" aria-hidden="true"><path d="M4 7h16M9 7V4h6v3M6 7l1 13h10l1-13M10 11v5M14 11v5"/></svg></button></div></div>`).join('')+(base.q?`<div class="question-round"><div><strong>Acumulado anterior</strong><p>${base.q} questões · ${base.c} acertos · ${base.w} erros</p></div></div>`:'');
+  $('questionsHistory').innerHTML=rounds.map(r=>`<div class="question-round"><div>${!questionsCode?`<div class="question-round-scope">${escapeHtml(r.subject)}${r.specialty?' · '+escapeHtml(r.specialty):''}</div>`:''}<strong>${escapeHtml(r.date?new Date(r.date+'T12:00:00').toLocaleDateString('pt-BR'):'Sem data')}</strong><p>${r.q} questões · ${r.c} acertos · ${r.w} erros</p></div><div class="question-round-actions"><button class="icon" type="button" data-round-edit="${r.id}" aria-label="Editar rodada de ${escapeHtml(r.date)}" title="Editar rodada"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="m15 4 5 5-11 11H4v-5ZM13 6l5 5"/></svg></button><button class="icon" type="button" data-round-delete="${r.id}" aria-label="Excluir rodada de ${escapeHtml(r.date)}" title="Excluir rodada"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M4 7h16M9 7V4h6v3M6 7l1 13h10l1-13M10 11v5M14 11v5"/></svg></button></div></div>`).join('')+(base.q?`<div class="question-round"><div><strong>Acumulado anterior</strong><p>${base.q} questões · ${base.c} acertos · ${base.w} erros</p></div></div>`:'');
   if(!rounds.length&&!base.q)$('questionsHistory').innerHTML='<p class="questions-empty">Nenhuma rodada registrada.</p>';
 }
 function recomputeQuestions(m){
@@ -125,20 +125,20 @@ $('questionsForm').onsubmit=event=>{
   const index=m.questionRounds.findIndex(r=>r.id===questionRoundId);
   if(index>=0)m.questionRounds[index]=round;else m.questionRounds.push(round);
   recomputeQuestions(m);resetQuestionFields();closeQuestions();
-  if(index>=0)toast('Rodada atualizada','edit');else celebrateQuestionRound(round);
+  if(index>=0)acknowledge('Rodada atualizada','edit',!!questionsCode);else celebrateQuestionRound(round);
 };
 $('questionsHistory').onclick=event=>{
   const edit=event.target.closest('[data-round-edit]'),remove=event.target.closest('[data-round-delete]');
   if(!edit&&!remove)return;
   const m=currentQuestionSubject(),id=edit?.dataset.roundEdit||remove.dataset.roundDelete,round=m.questionRounds?.find(r=>r.id===id);if(!round)return;
   if(edit){canDiscardQuestion(()=>{resetQuestionFields(round);$('questionsTotal').focus();});}
-  else confirmPeleja('Excluir rodada?',()=>{m.questionRounds=m.questionRounds.filter(r=>r.id!==id);recomputeQuestions(m);if(questionRoundId===id)resetQuestionFields();$('questionsTotal').focus();toast('Rodada excluída','trash');},{description:`${round.q} questões · ${round.c} acertos. Os totais serão recalculados.`,accept:'Excluir',destructive:true});
+  else confirmPeleja('Excluir rodada?',()=>{m.questionRounds=m.questionRounds.filter(r=>r.id!==id);recomputeQuestions(m);if(questionRoundId===id)resetQuestionFields();$('questionsTotal').focus();acknowledge('Rodada excluída');},{description:`${round.q} questões · ${round.c} acertos. Os totais serão recalculados.`,accept:'Excluir',destructive:true});
 };
 
 function celebrateFacultyResult(exam,updated=false){
   clearQuestionCelebration();
   const button=[...document.querySelectorAll('[data-exam-result]')].find(b=>b.dataset.examResult===exam.id);
-  toast(`${updated?'Resultado atualizado':'Resultado salvo'} · ${Math.round(exam.c/exam.q*100)}% de acertos`,'target');
+  acknowledge(`${updated?'Resultado atualizado':'Resultado salvo'} · ${Math.round(exam.c/exam.q*100)}% de acertos`,'target',onScreen(button));
   if(!button)return;
   button.focus();questionCelebrationButton=button;button.classList.add('question-completed');
   button.innerHTML=svg('check');celebrateStudy(button,button);

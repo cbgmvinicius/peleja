@@ -14,7 +14,7 @@ const editorSnapshot=()=>JSON.stringify([...$('subjectForm').elements].filter(el
 function closeMenus(){ $('eventMenu').hidden=true;$('rowMenu').hidden=true;$('new').setAttribute('aria-expanded','false');document.querySelectorAll('[data-edit-menu]').forEach(el=>el.setAttribute('aria-expanded','false')); }
 function positionMenu(menu,button){const a=app.getBoundingClientRect(),b=button.getBoundingClientRect();menu.style.top=`${b.bottom-a.top+8}px`;menu.style.right=`${Math.max(12,a.right-b.right)}px`;
  // near the bottom (or behind the phone's tab bar) it opens upward instead of getting cut
- const h=menu.getBoundingClientRect().height,bar=document.querySelector('.mobile-tabs');const floor=innerHeight-(bar&&bar.offsetParent?bar.getBoundingClientRect().height:0)-8;
+ const h=menu.getBoundingClientRect().height,bar=document.querySelector('.mobile-tabs');const floor=innerHeight-(bar?.getBoundingClientRect().height||0)-8;
  if(h&&b.bottom+8+h>floor&&b.top-8-h>=8)menu.style.top=`${b.top-a.top-8-h}px`;}
 function fillSpecialties(value=''){
   const subject=$('editorSubject').value,values=[...new Set([...(editorCurriculum[subject]||[]),...data.filter(m=>m.subject===subject).map(m=>m.specialty),value].filter(Boolean))];
@@ -60,7 +60,7 @@ $('deleteSubject').onclick=()=>{
   confirmPeleja('Excluir assunto?',()=>{
     data=data.filter(m=>m.code!==code);
     if(typeof facultyRecords!=='undefined'){facultyRecords.forEach(exam=>{exam.materialCodes=exam.materialCodes.filter(value=>value!==code);});renderFacultyPage();}
-    render();$('search').focus();toast('Assunto excluído','trash');
+    render();$('search').focus();acknowledge('Assunto excluído');
   },{description:`${subject.fullTitle||subject.code+' '+subject.title}. O assunto, suas rodadas e seus vínculos com provas serão removidos da prévia.`,accept:'Excluir',destructive:true});
 };
 document.addEventListener('click',e=>{if(!e.target.closest('#eventMenu,#rowMenu,#new,[data-edit-menu]'))closeMenus();});
@@ -88,6 +88,6 @@ $('subjectForm').onsubmit=e=>{
   const row=[...document.querySelectorAll('[data-row]')].find(el=>el.dataset.row===record.code);
   if(row){const focusTarget=row.querySelector('[data-edit-menu]');focusTarget.focus();motion(row,[{backgroundColor:'var(--soft)'},{backgroundColor:'transparent'}],{duration:650});}
   else $('search').focus();
-  toast(row?(old?'Alterações salvas na demonstração':'Assunto criado na demonstração'):'Assunto salvo; os filtros atuais ocultam este registro.',row?(old?'edit':'add'):'filter');
+  acknowledge(row?(old?'Alterações salvas na demonstração':'Assunto criado na demonstração'):'Assunto salvo; os filtros atuais ocultam este registro.','filter',!!row);
 };
 

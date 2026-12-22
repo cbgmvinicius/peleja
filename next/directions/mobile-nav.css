@@ -10,7 +10,7 @@
  .mobile-tabs button[aria-current=true] svg,.mobile-tabs button.is-active svg{background:color-mix(in srgb,var(--accent) 16%,var(--surface))}
  /* "+ Novo evento" becomes a floating button above the bar; its menu opens upwards. */
  .app #new{position:fixed;right:16px;bottom:calc(84px + env(safe-area-inset-bottom));z-index:41;width:56px;height:56px;min-height:0;padding:0;border-radius:18px;font-size:0;box-shadow:0 8px 24px #0003}
- .app #new::before{content:"+";font-size:28px;font-weight:300;line-height:1}
+ .app #new::before{content:"+";font-size:28px;font-weight:400;line-height:1}
  .app #eventMenu{position:fixed!important;top:auto!important;right:16px!important;bottom:calc(150px + env(safe-area-inset-bottom));z-index:42}
  .mobile-sheet:not([hidden]){position:fixed;inset:0;z-index:60;display:block}
  .mobile-sheet-backdrop{position:absolute;inset:0;background:#13191366}
@@ -28,3 +28,10 @@ main.pager-dragging{position:relative}
 main.pager-dragging>[hidden].page-peek,#dashboardPage[hidden].page-peek,#libraryPage[hidden].page-peek,#facultyPage[hidden].page-peek,#collegeRankingPage[hidden].page-peek,#mockPage[hidden].page-peek,#performancePage[hidden].page-peek{display:block!important;position:absolute;pointer-events:none;will-change:transform}
 #pomodoroPage[hidden].page-peek{display:grid!important;position:absolute;pointer-events:none;will-change:transform}
 main.pager-dragging>:not([hidden]){will-change:transform}
+/* "+" only where there is something to add; there, the last row can scroll clear of it. */
+@media(max-width:760px){
+ .app:has(:is(#collegeRankingPage,#performancePage,#extraPage):not([hidden])) #new{display:none!important}
+ .app:has(:is(#dashboardPage,#libraryPage,#facultyPage,#mockPage):not([hidden])) main{padding-bottom:88px}
+ .mobile-tabs button:is([aria-current=true],.is-active) span{font-weight:600}
+ .mobile-sheet-panel{touch-action:none;transition:transform .24s cubic-bezier(.22,1,.36,1)}.mobile-sheet-panel.is-pulled{transition:none}
+}

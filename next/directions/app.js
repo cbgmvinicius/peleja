@@ -16,7 +16,7 @@ Object.assign(icons,{
   settings:'<path d="M4 6h16M4 12h16M4 18h16"/><path d="M8 4v4M16 10v4M10 16v4"/>',
   filter:'<path d="M4 5h16l-6 7v6l-4 2v-8z"/>'
 });
-const svg=name=>`<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${icons[name]}</svg>`;
+const svg=name=>`<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${icons[name]}</svg>`;
 function driveLink(value){
   try{
     const url=new URL(String(value||'').trim());
@@ -43,6 +43,14 @@ function driveIndicator(value){
 const seed=[{code:'H04',date:'2026-10-19',title:'Talassemias',subject:'Clínica Médica III',specialty:'Hematologia',q:20,c:16,w:4,studied:true,created:true,anki:true},{code:'H06',date:'2026-10-21',title:'Anemia aplástica',subject:'Clínica Médica III',specialty:'Hematologia',q:20,c:16,w:4,created:true},{code:'N07',date:'2026-10-20',title:'Neuropatias & ELA',subject:'Clínica Médica III',specialty:'Neurologia',q:0,c:0,w:0},{code:'P18',date:'2026-10-19',title:'Desenvolvimento infantil',subject:'Pediatria',specialty:'Pediatria',q:0,c:0,w:0,created:true},{code:'P19',date:'2026-10-22',title:'Autismo',subject:'Pediatria',specialty:'Pediatria',q:0,c:0,w:0,created:true}];
 let data=structuredClone(seed),toastTimer;const $=id=>document.getElementById(id),app=document.querySelector('.app');
 let toastAnimation=null,toastVersion=0;
+// A change the person can already see on the screen needs no popup: a light tap on the phone, and the text only
+// for screen readers. When the result is out of sight (seen=false) it is still said in a toast.
+const onScreen=element=>!!element?.getClientRects().length;
+function acknowledge(text,icon='check',seen=true){
+  if(!seen){toast(text,icon);return;}
+  $('announcer').textContent=text;
+  try{navigator.vibrate?.(12);}catch{}
+}
 function toast(text,icon='info'){
   if(!Object.hasOwn(icons,icon))icon='info';
   const el=$('toast'),version=++toastVersion;el.dataset.icon=icon;
@@ -64,7 +72,12 @@ function toast(text,icon='info'){
 function compareLibrarySubjects(a,b){return (a.date||'9999-12-31').localeCompare(b.date||'9999-12-31')||(a.fullTitle||a.code+' '+a.title).localeCompare(b.fullTitle||b.code+' '+b.title,'pt-BR',{numeric:true,sensitivity:'base'})||a.code.localeCompare(b.code);}
 function renderContent(){const query=$('search').value.toLocaleLowerCase('pt-BR'),subject=$('subject').value,exam=$('exam').value;const scope=['next','pending'].includes(exam)?new Set(window.libraryExamCodes?.(exam,subject)||[]):null;const visible=data.filter(m=>(!subject||subject===m.subject)&&`${m.code} ${escapeHtml(m.title)} ${m.specialty}`.toLocaleLowerCase('pt-BR').includes(query)&&(scope?scope.has(m.code):exam==='all'||(m.examTypes||['PR2.1']).includes(exam))).sort(compareLibrarySubjects);const grouped=$('groupSpecialty').checked;const groups=grouped?Map.groupBy(visible,m=>m.subject+' / '+m.specialty):new Map([['',visible]]);$('library').classList.toggle('chronological',!grouped);$('library').innerHTML=[...groups].map(([name,rows])=>`<section class="group">${grouped?`<div class="group-heading"><h2>${escapeHtml(rows[0].specialty||'Sem especialidade')}</h2><span>${escapeHtml(rows[0].subject)}</span></div>`:''}${rows.map(m=>`<article class="row${m.studied?' is-studied':''}" data-row="${m.code}"><div class="info"><div class="title"><h3>${escapeHtml((m.fullTitle||m.code+' '+m.title).toLocaleUpperCase('pt-BR'))}</h3>${m.studied?`<span class="studied-indicator" role="img" aria-label="Estudado" title="Estudado">${svg('check')}</span>`:''}</div><p class="meta"><span>${!grouped?escapeHtml(m.subject)+' · ':''}${m.date?new Date(m.date+'T12:00:00').toLocaleDateString('pt-BR',{day:'numeric',month:'short'}):'Sem data'}${m.examTypes?.length===0?'':' · '+escapeHtml((m.examTypes||['PR2.1']).join(', '))}</span></p><div class="indicators">${driveIndicator(m.driveUrl)}${notebookIndicator(m.notebookUrl)}</div></div><div class="stats"><span>Questões<b>${m.q}</b></span><span class="correct">Acertos<b>${m.c}</b></span><span class="wrong">Erros<b>${m.w}</b></span></div><div class="actions"><button class="icon study-action" data-study="${m.code}" aria-label="${m.studied?'Desmarcar estudo':'Marcar como estudado'}: ${escapeHtml(m.title)}" aria-pressed="${!!m.studied}" title="${m.studied?'Estudado':'Estudo pendente'}">${svg('study')}</button><button class="icon" data-questions="${m.code}" title="Registrar questões" aria-label="Registrar questões de ${escapeHtml(m.title)}">${svg('target')}</button><button class="icon" data-edit-menu="${m.code}" aria-haspopup="true" aria-expanded="false" title="Mais ações" aria-label="Mais ações de ${escapeHtml(m.title)}">${svg('more')}</button></div></article>`).join('')}</section>`).join('');$('count').textContent=`${visible.length} assuntos`;$('studied').textContent=`${visible.filter(m=>m.studied).length} estudados`;$('library').hidden=!visible.length;$('empty').hidden=!!visible.length;applyDemoPermissions()}
 const reduceMotion=()=>app.dataset.switchMotion==='off';
+// Windows that are bottom panels on the phone: sheets.css moves them, so they skip the window animation.
+const SHEETS='#subjectDialog,#questionsDialog,#facultyDialog,#mockDialog,#mockKeyDialog,#performanceDialog,#importDialog,#qrDialog,#courseCatalogDialog,#courseSuggestDialog,#pomoDialog:not([data-kind=goal])';
+const isSheet=element=>!!element?.matches?.(SHEETS);
+const isPhone=()=>!!globalThis.matchMedia?.('(max-width:760px)')?.matches;
 function motion(element,frames,options={}){
+  if(isSheet(element)&&isPhone())return null;
   if(!element?.animate||reduceMotion())return null;
   return element.animate(frames,{duration:180,easing:'cubic-bezier(.2,.7,.2,1)',...options});
 }
@@ -162,7 +175,7 @@ function toggleStudy(button){
   else motion(button.querySelector('svg'),[{transform:'scale(.9)'},{transform:'scale(1)'}],{duration:140});
   const visibleCodes=[...document.querySelectorAll('[data-row]')].map(el=>el.dataset.row);
   $('studied').textContent=`${data.filter(x=>visibleCodes.includes(x.code)&&x.studied).length} estudados`;
-  toast(m.studied?'Estudado':'Estudo pendente',m.studied?'check':'pending');
+  acknowledge(m.studied?'Estudado':'Estudo pendente');
 }
 function resetFilters(){$('search').value='';$('subject').value='';$('exam').value='all';$('groupSpecialty').checked=false;render()}
 $('refresh').innerHTML=svg('refresh');$('searchIcon').innerHTML=svg('search');$('clear').innerHTML=svg('clear');

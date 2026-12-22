@@ -73,7 +73,7 @@ $('facultyMenuDelete').onclick=()=>{
   if(!canEditDemoStructure())return;
   const exam=facultyRecords.find(x=>x.id===facultyMenuId);if(!exam)return;
   confirmPeleja('Excluir prova?',()=>{
-  facultyRecords=facultyRecords.filter(x=>x.id!==exam.id);facultyExpanded.delete(exam.id);closeFacultyMenu();renderFacultyPage();$('navFaculty').focus();toast('Prova excluída','trash');
+  facultyRecords=facultyRecords.filter(x=>x.id!==exam.id);facultyExpanded.delete(exam.id);closeFacultyMenu();renderFacultyPage();$('navFaculty').focus();acknowledge('Prova excluída');
   },{description:`${exam.type} · ${exam.subject}. O resultado registrado nesta prova também será removido.`,accept:'Excluir',destructive:true});
 };
 document.addEventListener('click',event=>{if(!event.target.closest('#facultyMenu,[data-exam-menu]'))closeFacultyMenu();});
