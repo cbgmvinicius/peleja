@@ -145,3 +145,5 @@ tr.rank-gap td{text-align:center;padding:2px 0!important;color:var(--muted)}
 
 /* inline formulas (math-text.js) */
 .math{white-space:nowrap}.math sup,.math sub{font-size:.72em;line-height:0}
+.editor-new:not(:has(>:not([hidden]))),.editor-new [hidden]{display:none}
+#periodDialog p{margin:0;font-size:14px;color:var(--muted)}

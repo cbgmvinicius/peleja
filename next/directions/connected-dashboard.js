@@ -1,4 +1,4 @@
-globalThis.PELEJA_INSTALL_DASHBOARD=({client,getUser,getName})=>{
+globalThis.PELEJA_INSTALL_DASHBOARD=({client,getUser,getName,getPeriod=()=>null})=>{
  let rows=null,generation=0,failed=false;
  // CardioPapers lessons due until today, from the schedule here (pause + exam weeks): the server counts every
  // member's goal over exactly these, so the whole ranking uses the same schedule.
@@ -12,7 +12,9 @@ globalThis.PELEJA_INSTALL_DASHBOARD=({client,getUser,getName})=>{
   const metric=dashboardCourse==='cardio'?'courses':dashboardNextOnly?'next':'materials';
   const codes=dashboardSubjectCodes(),due=scheduledExtra.filter(l=>extraDates.get(l.id)<=localQuestionDate());
   const own={total:metric==='courses'?due.length:codes.length,done:metric==='courses'?due.filter(l=>extraWatched.cardio.has(l.id)).length:data.filter(m=>codes.includes(m.code)&&m.studied).length};
-  const list=rows.filter(r=>r.has_data&&r.user_id!==getUser()).map(r=>({...r,...r[metric]}));
+  // Subjects are compared inside one period only; courses are the same for everyone.
+  const samePeriod=r=>metric==='courses'||!getPeriod()||!('period' in r)||r.period===getPeriod();
+  const list=rows.filter(r=>r.has_data&&r.user_id!==getUser()&&samePeriod(r)).map(r=>({...r,...r[metric]}));
   list.push({user_id:getUser(),name:getName(),...own});
   for(const r of list){r.total=Math.max(0,Number(r.total)||0);r.done=Math.min(r.total,Math.max(0,Number(r.done)||0));r.ratio=r.total?r.done/r.total:0;}
   list.sort((a,b)=>b.ratio-a.ratio||b.done-a.done||a.name.localeCompare(b.name,'pt-BR'));

@@ -53,7 +53,7 @@ const questionsSnapshot=()=>JSON.stringify(['questionsDate','questionsTotal','qu
 const currentQuestionSubject=()=>questionsCode?data.find(m=>m.code===questionsCode):standaloneQuestions;
 function fillQuestionSpecialties(value=''){
   const subject=$('questionsDiscipline').value;
-  const values=[...new Set([...(editorCurriculum[subject]||[]),...data.filter(m=>m.subject===subject).map(m=>m.specialty),value].filter(Boolean))];
+  const values=[...new Set([...(Object.values(editorCurricula).find(c=>c[subject])?.[subject]||[]),...data.filter(m=>m.subject===subject).map(m=>m.specialty),value].filter(Boolean))];
   $('questionsSpecialty').replaceChildren(new Option(subject?'Sem especialidade':'Escolha a disciplina primeiro',''),...values.map(v=>new Option(v,v)));
   $('questionsSpecialty').value=value;$('questionsSpecialty').disabled=!!questionsCode||!subject;
 }
@@ -96,7 +96,7 @@ function openQuestions(code=null){
   $('questionsSubject').hidden=!code;
   if(code){$('questionsSubject').textContent=(m.fullTitle||m.code+' '+m.title).toLocaleUpperCase('pt-BR');$('questionsSpecialty').disabled=true;}
   else{
-    const subjects=[...new Set([...Object.keys(editorCurriculum),...data.map(x=>x.subject),...standaloneQuestions.questionRounds.map(r=>r.subject)])];
+    const subjects=[...new Set([...Object.values(editorCurricula).flatMap(c=>Object.keys(c)),...data.map(x=>x.subject),...standaloneQuestions.questionRounds.map(r=>r.subject)])];
     $('questionsDiscipline').replaceChildren(new Option('Selecione',''),...subjects.map(v=>new Option(v,v)));
     $('questionsDiscipline').value=$('subject').value;fillQuestionSpecialties();
   }

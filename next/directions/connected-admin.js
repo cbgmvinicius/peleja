@@ -1,4 +1,6 @@
-window.PELEJA_INSTALL_ADMIN=({writer,allowed,saveChange,hydrate})=>{
+window.PELEJA_INSTALL_ADMIN=({writer,allowed,saveChange,hydrate,getPeriod=()=>null})=>{
+ // New subjects and exams belong to the period on screen; an edit keeps the period they already have.
+ const newPeriod=()=>getPeriod()?String(getPeriod()):null;
  const ready=()=>allowed()&&!writer.busy&&!writer.blocked;
  function commit(change,close,message){
   if(!ready())return;let draft;const before=writer.snapshot;
@@ -20,9 +22,10 @@ window.PELEJA_INSTALL_ADMIN=({writer,allowed,saveChange,hydrate})=>{
   const title=$('editorName').value.trim().replace(/\s+/g,' ').toLocaleUpperCase('pt-BR'),rawDrive=$('editorDrive').value.trim(),rawNotebook=$('editorNotebook').value.trim();
   const driveUrl=driveLink(rawDrive),notebookUrl=notebookLink(rawNotebook);
   $('editorName').setCustomValidity(title?'':'Informe o título.');$('editorDrive').setCustomValidity(rawDrive&&!driveUrl?'Use um link HTTPS do Google Drive ou Google Docs.':'');$('editorNotebook').setCustomValidity(rawNotebook&&!notebookUrl?'Use um link HTTPS do NotebookLM.':'');
+  for(const id of ['editorSubject','editorSpecialty'])$(id+'New').setCustomValidity($(id).value===EDITOR_NEW&&!editorChoice(id)?'Informe o nome.':'');
   if(!$('subjectForm').reportValidity())return;
   const old=data.find(m=>m.code===editingCode);
-  commit({kind:'catalog-subject',id:old?.sourceId||crypto.randomUUID(),record:{title,subject:$('editorSubject').value,specialty:$('editorSpecialty').value,classDate:$('editorDate').value,driveUrl,notebookUrl,sketchyTags:old?.ankiQuery||''},examIds:[...$('editorExams').querySelectorAll('input:checked')].map(el=>el.value)},()=>closeEditor(true),old?'Assunto atualizado':'Assunto criado');
+  commit({kind:'catalog-subject',id:old?.sourceId||crypto.randomUUID(),record:{title,period:newPeriod(),subject:editorChoice('editorSubject'),specialty:editorChoice('editorSpecialty'),classDate:$('editorDate').value,driveUrl,notebookUrl,sketchyTags:old?.ankiQuery||''},examIds:[...$('editorExams').querySelectorAll('input:checked')].map(el=>el.value)},()=>closeEditor(true),old?'Assunto atualizado':'Assunto criado');
  };
  const content=$('facultyResult').querySelector('.faculty-result-content'),counts=content.querySelector('.question-numbers');
  const mode=document.createElement('div');mode.className='connected-result-mode';mode.innerHTML='<button type="button" data-result-mode="counts" aria-pressed="true">Questões</button><button type="button" data-result-mode="grade" aria-pressed="false">Nota direta</button>';
@@ -35,7 +38,7 @@ window.PELEJA_INSTALL_ADMIN=({writer,allowed,saveChange,hydrate})=>{
  window.PELEJA_ADMIN_FACULTY=event=>{
   if(!ready()||!$('facultyDialog').open||!$('facultyForm').reportValidity())return;
   const old=facultyRecords.find(e=>e.id===facultyId);
-  commit({kind:'catalog-exam',id:old?.sourceId||crypto.randomUUID(),record:{subject:$('facultyDiscipline').value,type:$('facultyType').value,date:$('facultyDate').value,materialIds:[...$('facultySubjects').querySelectorAll('input:checked')].map(el=>data.find(m=>m.code===el.value).sourceId)}},()=>closeFaculty(true),old?'Prova atualizada':'Prova criada');
+  commit({kind:'catalog-exam',id:old?.sourceId||crypto.randomUUID(),record:{period:newPeriod(),subject:$('facultyDiscipline').value,type:$('facultyType').value,date:$('facultyDate').value,materialIds:[...$('facultySubjects').querySelectorAll('input:checked')].map(el=>data.find(m=>m.code===el.value).sourceId)}},()=>closeFaculty(true),old?'Prova atualizada':'Prova criada');
  };
  $('deleteSubject').onclick=()=>{if(!ready())return;const m=data.find(m=>m.code===rowMenuCode);if(!m)return;closeMenus();confirmPeleja('Excluir assunto?',()=>commit({kind:'catalog-delete-subject',id:m.sourceId},()=>{},'Assunto excluído'),{description:'O assunto será retirado da Biblioteca e das provas para todos os participantes.',accept:'Excluir',destructive:true});};
  $('facultyMenuDelete').onclick=()=>{if(!ready())return;const e=facultyRecords.find(e=>e.id===facultyMenuId);if(!e)return;closeFacultyMenu();confirmPeleja('Excluir prova?',()=>commit({kind:'catalog-delete-exam',id:e.sourceId},()=>{},'Prova excluída'),{description:'A prova e seus resultados no ranking serão removidos para todos os participantes.',accept:'Excluir',destructive:true});};

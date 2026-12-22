@@ -43,6 +43,7 @@
   "directions/connected-dashboard.js",
   "directions/connected-gate.js",
   "directions/connected-import.js",
+  "directions/connected-period.js",
   "directions/connected-profile.js",
   "directions/connected-simulations.js",
   "directions/connected-solver.js",

@@ -1,5 +1,12 @@
 // Isolated form study: edits only the in-memory demonstration catalog.
-const editorCurriculum={'Clínica Médica III':['Dermatologia','Hematologia','Neurologia'],'Clínica Cirúrgica III':['Oftalmologia','Ortopedia','Otorrinolaringologia'],'Pediatria':[],'IESC VII':[],'HMP VII':[]};
+// Disciplines and specialties offered before any subject uses them, by period. A period without a list here
+// starts empty: the administrator types them in ("Nova disciplina…") and they come from the catalog from then on.
+const editorCurricula={7:{'Clínica Médica III':['Dermatologia','Hematologia','Neurologia'],'Clínica Cirúrgica III':['Oftalmologia','Ortopedia','Otorrinolaringologia'],'Pediatria':[],'IESC VII':[],'HMP VII':[]}};
+let editorCurriculum=editorCurricula[7];
+const EDITOR_NEW='__new';
+// The value typed in "Nova disciplina…" / "Nova especialidade…", or the option picked in the list.
+const editorChoice=id=>$(id).value===EDITOR_NEW?$(id+'New').value.trim().replace(/\s+/g,' '):$(id).value;
+function syncEditorNew(){for(const id of ['editorSubject','editorSpecialty']){const on=$(id).value===EDITOR_NEW;$(id+'NewField').hidden=!on;$(id+'New').required=on;$(id+'New').disabled=!on;if(!on)$(id+'New').value='';}}
 const examChoices=['PR1.1','PR1.2','PR2.1','PR2.2','2CH','PF'].map(type=>({type}));
 const demoExams={'Clínica Médica III':examChoices,'Pediatria':examChoices};
 let editingCode=null,editorOpener=null,editorInitial='',rowMenuCode=null;
@@ -11,8 +18,8 @@ function positionMenu(menu,button){const a=app.getBoundingClientRect(),b=button.
  if(h&&b.bottom+8+h>floor&&b.top-8-h>=8)menu.style.top=`${b.top-a.top-8-h}px`;}
 function fillSpecialties(value=''){
   const subject=$('editorSubject').value,values=[...new Set([...(editorCurriculum[subject]||[]),...data.filter(m=>m.subject===subject).map(m=>m.specialty),value].filter(Boolean))];
-  $('editorSpecialty').replaceChildren(new Option(subject?'Sem especialidade':'Escolha a disciplina primeiro',''),...values.map(v=>new Option(v,v)));
-  $('editorSpecialty').value=value;$('editorSpecialty').disabled=!subject;
+  $('editorSpecialty').replaceChildren(new Option(subject?'Sem especialidade':'Escolha a disciplina primeiro',''),...values.map(v=>new Option(v,v)),...(subject?[new Option('Nova especialidade…',EDITOR_NEW)]:[]));
+  $('editorSpecialty').value=value;$('editorSpecialty').disabled=!subject;syncEditorNew();
 }
 function fillExams(selected=null){
   const subject=$('editorSubject').value,exams=demoExams[subject]||[];
@@ -25,7 +32,7 @@ function openEditor(code=null,opener=null){
   closeMenus();editingCode=code;editorOpener=opener||document.activeElement;
   const m=data.find(x=>x.code===code);$('subjectForm').reset();$('editorError').hidden=true;
   const subjects=[...new Set([...Object.keys(editorCurriculum),...data.map(x=>x.subject)])];
-  $('editorSubject').replaceChildren(new Option('Selecione',''),...subjects.map(v=>new Option(v,v)));
+  $('editorSubject').replaceChildren(new Option('Selecione',''),...subjects.map(v=>new Option(v,v)),new Option('Nova disciplina…',EDITOR_NEW));
   $('editorName').value=m?(m.fullTitle||m.code+' '+m.title).toLocaleUpperCase('pt-BR'):'';
   $('editorSubject').value=m?.subject||$('subject').value||'';fillSpecialties(m?.specialty||'');
   const now=new Date();$('editorDate').value=m?.date||`${now.getFullYear()}-${String(now.getMonth()+1).padStart(2,'0')}-${String(now.getDate()).padStart(2,'0')}`;
@@ -58,7 +65,9 @@ $('deleteSubject').onclick=()=>{
 };
 document.addEventListener('click',e=>{if(!e.target.closest('#eventMenu,#rowMenu,#new,[data-edit-menu]'))closeMenus();});
 document.addEventListener('keydown',e=>{if(e.key==='Escape'&&!$('subjectDialog').open){const opener=$('eventMenu').hidden?editorOpener:$('new');closeMenus();opener?.isConnected&&opener.focus();}});
-$('editorSubject').onchange=()=>{fillSpecialties();fillExams();};
+$('editorSubject').onchange=()=>{fillSpecialties();fillExams();if($('editorSubject').value===EDITOR_NEW)$('editorSubjectNew').focus();};
+$('editorSpecialty').onchange=()=>{syncEditorNew();if($('editorSpecialty').value===EDITOR_NEW)$('editorSpecialtyNew').focus();};
+for(const id of ['editorSubjectNew','editorSpecialtyNew'])$(id).oninput=()=>$(id).setCustomValidity('');
 $('editorNotebook').oninput=()=>{$('editorNotebook').setCustomValidity('');};
 $('editorDrive').oninput=()=>{$('editorDrive').setCustomValidity('');};
 $('editorName').oninput=()=>{$('editorName').setCustomValidity('');};
@@ -73,7 +82,7 @@ $('subjectForm').onsubmit=e=>{
   $('editorNotebook').setCustomValidity(rawNotebook&&!notebookUrl?'Use um link HTTPS do NotebookLM.':'');
   if(!$('subjectForm').reportValidity())return;
   const old=data.find(m=>m.code===editingCode);
-  const record={...(old||{code:'demo-'+crypto.randomUUID(),q:0,c:0,w:0,created:false,studied:false}),fullTitle:title,title,subject:$('editorSubject').value,specialty:$('editorSpecialty').value,date:$('editorDate').value,driveUrl,notebookUrl,examTypes:[...$('editorExams').querySelectorAll('input:checked')].map(x=>x.value)};
+  const record={...(old||{code:'demo-'+crypto.randomUUID(),q:0,c:0,w:0,created:false,studied:false}),fullTitle:title,title,subject:editorChoice('editorSubject'),specialty:editorChoice('editorSpecialty'),date:$('editorDate').value,driveUrl,notebookUrl,examTypes:[...$('editorExams').querySelectorAll('input:checked')].map(x=>x.value)};
   if(old)data[data.indexOf(old)]=record;else data.push(record);
   closeEditor(true);if($('dashboardPage')&&!$('dashboardPage').hidden)showLibraryPage();else render();
   const row=[...document.querySelectorAll('[data-row]')].find(el=>el.dataset.row===record.code);
