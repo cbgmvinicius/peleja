@@ -19,7 +19,7 @@
  const button=(cls,label,onclick)=>{const b=el('button',{type:'button',className:'pomo-mini-btn '+cls,onclick:e=>{e.stopPropagation();onclick();}});b.setAttribute('aria-label',label);b.title=label;return b;};
  const mini=el('div',{className:'pomo-mini',id:'pomoMini',hidden:true});mini.setAttribute('role','region');mini.setAttribute('aria-label','Pomodoro em andamento');
  const dot=el('i',{className:'pomo-mini-dot'}),mode=el('span',{className:'pomo-mini-mode'}),time=el('strong',{className:'pomo-mini-time'}),sets=el('span',{className:'pomo-mini-sets'});
- const info=el('button',{type:'button',className:'pomo-mini-info',onclick:()=>{if(!document.querySelector('#solverDialog[open]'))globalThis.showPomodoro?.();}},dot,el('span',{className:'pomo-mini-text'},mode,time,sets));
+ const info=el('button',{type:'button',className:'pomo-mini-info',onclick:()=>{if(!document.querySelector('#solverDialog[open]')&&!document.getElementById('navPomodoro').hidden)globalThis.showPomodoro?.();}},dot,el('span',{className:'pomo-mini-text'},mode,time,sets));
  const toggle=button('pomo-mini-toggle','Pausar',()=>P.actions.toggle()),skip=button('pomo-mini-skip','Pular',()=>P.actions.skip());
  const brk=button('pomo-mini-break','Começar pausa',()=>P.actions.startBreak()),finish=button('pomo-mini-finish','Concluir',()=>P.actions.finish());
  const fold=button('pomo-mini-fold','Recolher',()=>{small=!small;try{localStorage.setItem(KEY,small?'small':'');}catch{}paint();});

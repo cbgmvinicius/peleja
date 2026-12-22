@@ -141,7 +141,7 @@
  const prefs=()=>P.state().prefs;
  let seen=null;
  async function watchFriends(){
-  if(!P.user()||prefs().friends===false||abstained())return;
+  if(!P.user()||prefs().friends===false||abstained()||document.getElementById('navPomodoro').hidden)return;
   let r;try{r=await P.rpc('pomodoro_ranking',{p_from:startOfDay(now()).toISOString()});}catch{return;}
   if(r?.error||!Array.isArray(r.data))return;
   const focusing=new Set(r.data.filter(x=>!x.me&&!x.anonymous&&x.live?.running&&x.live.mode==='focus').map(x=>x.userId));

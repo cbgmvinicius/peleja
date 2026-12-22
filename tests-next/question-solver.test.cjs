@@ -194,7 +194,7 @@ const optionText=li=>li.querySelector('.solver-text').textContent;
  // Phone navigation: bottom tabs drive the same pages; "Mais" opens a sheet for the rest.
  $('solverClose').click();await tick(60);if($('solverLeave').open){$('solverDiscard').click();await tick(80);}
  const tab=t=>q(`.mobile-tabs [data-target=${t}]`);assert.equal(qa('.mobile-tabs button').length,5);
- $('navLibrary').click();await tick();$('navDashboard').click();await tick();tab('navCollege').click();await tick(60);assert.equal($('libraryPage').hidden,false);assert.equal(tab('navCollege').getAttribute('aria-current'),'true');
+ $('navLibrary').click();await tick();$('navDashboard').click();await tick();tab('navLibrary').click();await tick(60);assert.equal($('libraryPage').hidden,false);assert.equal(tab('navLibrary').getAttribute('aria-current'),'true');
  q('.mobile-tabs [data-more]').click();await tick();assert.equal(q('.mobile-sheet').hidden,false);assert.equal(q('.mobile-tabs [data-more]').getAttribute('aria-expanded'),'true');
  q('.mobile-sheet [data-target=navCourses]').click();await tick(300);assert.equal($('extraPage').hidden,false);assert.ok(q('.mobile-tabs [data-more]').classList.contains('is-active'),'Mais marks Cursos extras');assert.equal(q('.mobile-sheet').hidden,true);
  q('.mobile-tabs [data-more]').click();await tick();q('.mobile-sheet [data-settings]').click();await tick(300);assert.equal($('settingsDialog').open,true);
@@ -204,7 +204,7 @@ const optionText=li=>li.querySelector('.solver-text').textContent;
  const reads=()=>calls.filter(([n])=>n==='get_workspace').length,readsBefore=reads();
  const shown=new w.Event('pageshow');Object.defineProperty(shown,'persisted',{value:true});w.dispatchEvent(shown);await tick(300);
  assert.equal(reads(),readsBefore+1,'restored page syncs');
- tab('navCollege').click();await tick(80);assert.match($('library').textContent,/N14 EPILEPSIA/i,'new material shows up');
+ tab('navLibrary').click();await tick(80);assert.match($('library').textContent,/N14 EPILEPSIA/i,'new material shows up');
  // Never over an open form.
  w.document.querySelector('[data-create=questions]').click();await tick(60);assert.equal($('questionsDialog').open,true);
  w.PELEJA_AUTO_SYNC(true);await tick(100);assert.equal(reads(),readsBefore+1,'no sync while a dialog is open');

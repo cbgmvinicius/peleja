@@ -17,7 +17,7 @@ await db.exec(read('supabase-umbrellas.sql'));
 const labels=async()=>(await db.query('select key,kind,board,year from public.simulation_catalog order by key')).rows;
 assert.deepEqual(await labels(),[{key:'res::a',kind:'residencia',board:null,year:2026},{key:'res::b',kind:'simulado',board:'IDOMED',year:2026},{key:'res::c',kind:null,board:null,year:null}]);
 const extras=async()=>(await db.query('select id,extra_courses e from public.profiles order by id')).rows.map(r=>r.e);
-assert.deepEqual(await extras(),[true,false]);
+assert.deepEqual(await extras(),[true,true]);
 await as(B);await db.exec('set role authenticated');
 const load=async()=>(await db.query('select public.faculty_material_results() r')).rows[0].r;
 const rows=await load(),pick=(u,subject,period,type)=>{const r=rows.filter(r=>r.user_id===u&&r.subject===subject&&r.period===period&&r.exam_type===type);assert.ok(r.length<=1);return r[0]&&[r[0].total,r[0].correct,r[0].wrong];};

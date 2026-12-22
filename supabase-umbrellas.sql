@@ -87,13 +87,14 @@ update public.simulation_catalog set year=2026,
   where kind is null and board is null and year is null
     and (name ilike 'IAMSPE 2026%' or name ilike '%HARDWORK%' or name ilike '%IDOMED%' or name ilike '2CH PROVA NACIONAL%2026%');
 
--- Cursos extras: a personal section, off for whoever joins. Progress is kept either way.
+-- Preparatório, Pomodoro and Cursos extras: shown only to members with extra_courses, off for whoever joins.
+-- What was saved in them is kept either way.
 do $$
 begin
   if not exists(select 1 from information_schema.columns where table_schema='public' and table_name='profiles' and column_name='extra_courses') then
     alter table public.profiles add column extra_courses boolean not null default false;
     update public.profiles p set extra_courses=true from public.account_handles h
-      where h.user_id=p.id and h.username in ('vinicius','wilton','ulisses');
+      where h.user_id=p.id and h.username in ('vinicius','wilton','ulisses','jonas');
   end if;
 end $$;
 commit;
