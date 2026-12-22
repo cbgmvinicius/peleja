@@ -48,7 +48,8 @@
   isFacultyPerformed=e=>PELEJA_READ_WORKSPACE.examDone({...e,total:e.q},localQuestionDate());
   window.libraryExamCodes=(mode,subject)=>{
    let exams=facultyRecords.filter(e=>(!subject||e.subject===subject)&&!isFacultyPerformed(e));
-   if(mode==='next'){const first=exams.filter(e=>e.date).sort((a,b)=>a.date.localeCompare(b.date))[0];exams=first?exams.filter(e=>e.date===first.date):[];}
+   // While no upcoming exam has a date, "next" is all of them: the Biblioteca opens on this filter.
+   if(mode==='next'){const first=exams.filter(e=>e.date).sort((a,b)=>a.date.localeCompare(b.date))[0];if(first)exams=exams.filter(e=>e.date===first.date);}
    return [...new Set(exams.flatMap(e=>e.materialCodes))];
   };
   function setSaving(active){

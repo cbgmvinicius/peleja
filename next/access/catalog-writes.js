@@ -26,15 +26,15 @@ function prepareCatalogChange(remote,change,now=new Date().toISOString()){
    if(index>=0)payload.simulations[index]=item;else payload.simulations.push(item);
   }else if(key==='materials'){
    if(!v.title?.trim())throw Error('Informe o título.');
-   const item={...(index>=0?payload.materials[index]:{id:change.id,period:v.period||null,read:false,questionEntries:[],questions:0,correct:0,wrong:0}),title:v.title,subject:v.subject,specialty:v.specialty||'',classDate:v.classDate,driveUrl:v.driveUrl||'',notebookUrl:v.notebookUrl||'',sketchyTags:v.sketchyTags||'',updatedAt:now};
+   const item={...(index>=0?payload.materials[index]:{id:change.id,period:v.period||null,read:false,questionEntries:[],questions:0,correct:0,wrong:0}),title:v.title,subject:v.subject,specialty:v.specialty||'',classDate:v.classDate||null,driveUrl:v.driveUrl||'',notebookUrl:v.notebookUrl||'',sketchyTags:v.sketchyTags||'',updatedAt:now};
    if(index>=0)payload.materials[index]=item;else payload.materials.push(item);
    const ids=new Set(change.examIds||[]);
    for(const id of ids)if(!payload.exams.some(e=>e.id===id&&e.subject===v.subject))throw Error('Prova incompatível com a disciplina.');
    payload.exams.forEach(e=>{e.materialIds=(e.materialIds||[]).filter(id=>id!==change.id);if(ids.has(e.id))e.materialIds.push(change.id);});
   }else{
-   if(!v.type||!/^\d{4}-\d{2}-\d{2}$/.test(v.date)||!Array.isArray(v.materialIds)||!v.materialIds.length)throw Error('Confira a prova, a data e os assuntos.');
+   if(!v.type||(v.date&&!/^\d{4}-\d{2}-\d{2}$/.test(v.date))||!Array.isArray(v.materialIds)||!v.materialIds.length)throw Error('Confira a prova, a data e os assuntos.');
    if(v.materialIds.some(id=>!payload.materials.some(m=>m.id===id&&m.subject===v.subject)))throw Error('Assunto incompatível com a disciplina.');
-   const item={...(index>=0?payload.exams[index]:{id:change.id,period:v.period||null}),subject:v.subject,type:v.type,date:v.date,materialIds:[...new Set(v.materialIds)],updatedAt:now};
+   const item={...(index>=0?payload.exams[index]:{id:change.id,period:v.period||null}),subject:v.subject,type:v.type,date:v.date||null,materialIds:[...new Set(v.materialIds)],updatedAt:now};
    if(index>=0)payload.exams[index]=item;else payload.exams.push(item);
   }
  }

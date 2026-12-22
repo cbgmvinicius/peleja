@@ -5,6 +5,7 @@ async function open(state){
  const dom=new JSDOM(html,{runScripts:'outside-only',pretendToBeVisual:true,url:'http://localhost:8786/directions/?account=real'}),w=dom.window;
  w.structuredClone=structuredClone;w.TextEncoder=TextEncoder;w.HTMLDialogElement.prototype.showModal=function(){this.open=true};w.HTMLDialogElement.prototype.close=function(){this.open=false};
  const remote=state.remote={revision:1,catalog_revision:1,catalog:{simulations:[],materials:[{id:'m7',title:'H01 SETIMO',subject:'HMP VII',classDate:'2026-10-10',period:'7'}],exams:[{id:'e7',subject:'HMP VII',type:'PR1',date:'2099-12-30',materialIds:['m7'],period:'7'}]},payload:{materials:[{id:'m7',read:true,questionEntries:[{id:'q1',questions:10,correct:7,wrong:3}]}],exams:[],simulations:[],courses:[],questionSessions:[]}};
+ state.extra?.(remote.catalog);
  const query=data=>{const q={eq:()=>q,select:()=>q,maybeSingle:async()=>({data}),then:f=>Promise.resolve({data:[]}).then(f)};return q;};
  const client={auth:{onAuthStateChange:fn=>fn('INITIAL_SESSION',{user:{id:'me'}})},from:t=>query(t==='profiles'?{id:'me',display_name:'Eu',role:state.role||'member'}:null),rpc:async(name,args)=>{
   if(name==='has_peleja_access')return {data:true};if(name==='get_workspace')return {data:structuredClone(remote)};
@@ -43,6 +44,14 @@ async function open(state){
  let added=state.published.materials.find(m=>m.title==='H01 OITAVO');assert.deepEqual([added.subject,added.period,added.specialty],['HMP VIII','8','']);assert.equal(state.published.materials.find(m=>m.id==='m7').period,'7');assert.equal(state.published.materials.find(m=>m.id==='m7').read,true);
  $('new').click();w.document.querySelector('[data-create=college]').click();pick('facultyDiscipline','HMP VIII');pick('facultyType','PR1');$('facultySubjects').querySelector('input').checked=true;submit('facultyForm');await wait(40);
  assert.deepEqual(state.published.exams.map(e=>e.period),['7','8']);w.close();}
+ // Subjects and exams without a date yet: listed as "Sem data", still ahead, editable without inventing one.
+ {const state={period:8,options:[7,8],role:'admin',extra:c=>{c.materials.push({id:'m8',title:'DIP01 FEBRE',subject:'DIP',classDate:null,period:'8'});c.exams.push({id:'e8',subject:'DIP',type:'PR1.1',date:null,materialIds:['m8'],period:'8'});}},{w,$,submit}=await open(state);await wait(30);
+ $('navLibrary').click();assert.equal($('exam').value,'next');assert.match($('library').textContent,/DIP01 FEBRE/,'the default filter is not empty');assert.match($('library').textContent,/Sem data/);
+ const row=$('library').querySelector('[data-row]').dataset.row;$('navFaculty').click();const exam=$('facultyList').querySelector('[data-exam]').dataset.exam;assert.match($('facultyList').textContent,/Sem data/);assert.doesNotMatch(w.document.body.textContent,/Invalid Date/);
+ assert.deepEqual(w.eval("orderedFaculty([{date:'',subject:'S'},{date:'2020-01-01',subject:'P'},{date:'2099-01-01',subject:'D'}],'2026-12-22').map(e=>e.subject)").join(''),'DSP','dated ahead, undated, past');
+ w.openEditor(row);assert.equal($('editorDate').value,'');$('editorDrive').value='https://drive.google.com/file/d/abc/view';submit('subjectForm');await wait(40);
+ const saved=state.published.materials.find(m=>m.id==='m8');assert.deepEqual([saved.classDate,saved.driveUrl,saved.period],[null,'https://drive.google.com/file/d/abc/view','8']);assert.deepEqual([...state.published.exams.find(e=>e.id==='e8').materialIds],['m8'],'still in its exam');
+ w.openFaculty(exam);assert.equal($('facultyDate').value,'');$('facultyDate').value='2027-04-05';submit('facultyForm');await wait(40);assert.equal(state.published.exams.find(e=>e.id==='e8').date,'2027-04-05');w.close();}
  // No answer about the period (older database): everything shows and nobody is asked.
  {const {w,$}=await open({fail:true});await wait(30);assert.equal($('periodDialog').open,false);$('navLibrary').click();$('clear').click();assert.match($('library').textContent,/SETIMO/);w.close();}
  console.log('PASS study period on screen: first-access question, one period in Biblioteca/Provas/Painel, empty 8th, switch in settings, new content tagged, no filter without an answer');

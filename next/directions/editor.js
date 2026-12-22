@@ -35,7 +35,7 @@ function openEditor(code=null,opener=null){
   $('editorSubject').replaceChildren(new Option('Selecione',''),...subjects.map(v=>new Option(v,v)),new Option('Nova disciplina…',EDITOR_NEW));
   $('editorName').value=m?(m.fullTitle||m.code+' '+m.title).toLocaleUpperCase('pt-BR'):'';
   $('editorSubject').value=m?.subject||$('subject').value||'';fillSpecialties(m?.specialty||'');
-  const now=new Date();$('editorDate').value=m?.date||`${now.getFullYear()}-${String(now.getMonth()+1).padStart(2,'0')}-${String(now.getDate()).padStart(2,'0')}`;
+  const now=new Date();$('editorDate').value=m?m.date||'':`${now.getFullYear()}-${String(now.getMonth()+1).padStart(2,'0')}-${String(now.getDate()).padStart(2,'0')}`;
   fillExams(m?(m.examTypes||['PR2.1']):null);
   $('editorNotebook').value=m?.notebookUrl||'';$('editorNotebook').setCustomValidity('');
   $('editorDrive').value=m?.driveUrl||'';$('editorDrive').setCustomValidity('');

@@ -6,7 +6,7 @@ window.libraryExamCodes=(mode,subject)=>{
  let exams=facultyRecords.filter(e=>(!subject||e.subject===subject)&&e.q==null&&(!e.date||e.date>=local));
  if(mode==='next'){
   const first=exams.filter(e=>e.date).sort((a,b)=>a.date.localeCompare(b.date))[0];
-  exams=first?exams.filter(e=>e.date===first.date):[];
+  if(first)exams=exams.filter(e=>e.date===first.date);
  }
  return [...new Set(exams.flatMap(e=>e.materialCodes||[]))];
 };
@@ -14,7 +14,7 @@ function resetFaculty(){facultyRecords=[];if(typeof renderFacultyPage==='functio
 const facultySnapshot=()=>JSON.stringify([...$('facultyForm').elements].map(el=>[el.id||el.value,el.type==='checkbox'?el.checked:el.value]));
 function renderFacultySubjects(selected=[]){
   const subject=$('facultyDiscipline').value;
-  const rows=data.filter(m=>m.subject===subject).sort((a,b)=>a.date.localeCompare(b.date));
+  const rows=data.filter(m=>m.subject===subject).sort(compareLibrarySubjects);
   $('facultySubjects').replaceChildren();
   for(const m of rows){
     const label=document.createElement('label'),input=document.createElement('input'),text=document.createElement('span');
@@ -31,7 +31,7 @@ function updateFacultyWrong(){
 }
 function renderFacultyHistory(){
   $('facultyHistorySection').hidden=!facultyRecords.length;
-  $('facultyHistory').innerHTML=[...facultyRecords].sort((a,b)=>a.date.localeCompare(b.date)).map(exam=>`<div class="question-round"><div><strong>${escapeHtml(exam.type)} · ${escapeHtml(exam.subject)}</strong><p>${escapeHtml(new Date(exam.date+'T12:00:00').toLocaleDateString('pt-BR'))} · ${exam.materialCodes.length} assuntos</p></div><button type="button" class="editor-cancel" data-faculty-edit="${exam.id}">Editar</button></div>`).join('');
+  $('facultyHistory').innerHTML=[...facultyRecords].sort((a,b)=>(a.date||'9999').localeCompare(b.date||'9999')).map(exam=>`<div class="question-round"><div><strong>${escapeHtml(exam.type)} · ${escapeHtml(exam.subject)}</strong><p>${exam.date?escapeHtml(new Date(exam.date+'T12:00:00').toLocaleDateString('pt-BR')):'Sem data'} · ${exam.materialCodes.length} assuntos</p></div><button type="button" class="editor-cancel" data-faculty-edit="${exam.id}">Editar</button></div>`).join('');
 }
 function resetFacultyDisclosure(){facultyDisclosureAnimation?.cancel();facultyDisclosureAnimation=null;const panel=$('facultyResult');panel.style.height='';panel.style.overflow='';panel.removeAttribute('data-expanded');}
 function openFaculty(id=null,{resultOnly=false}={}){
@@ -41,7 +41,7 @@ function openFaculty(id=null,{resultOnly=false}={}){
   closeMenus();resetFacultyDisclosure();facultyId=id;const exam=facultyRecords.find(x=>x.id===id);$('facultyForm').reset();$('facultyError').hidden=true;
   const subjects=[...new Set([...Object.keys(editorCurriculum),...data.map(m=>m.subject)])];
   $('facultyDiscipline').replaceChildren(new Option('Selecione',''),...subjects.map(v=>new Option(v,v)));
-  $('facultyDiscipline').value=exam?.subject||$('subject').value||'';$('facultyType').value=exam?.type||'';$('facultyDate').value=exam?.date||localQuestionDate();
+  $('facultyDiscipline').value=exam?.subject||$('subject').value||'';$('facultyType').value=exam?.type||'';$('facultyDate').value=exam?exam.date||'':localQuestionDate();
   renderFacultySubjects(exam?.materialCodes||[]);
   $('facultyTotal').value=exam?.q??'';$('facultyCorrect').value=exam?.c??'';updateFacultyWrong();
   $('facultyResult').open=facultyResultOnly||exam?.q!=null;
