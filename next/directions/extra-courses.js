@@ -36,7 +36,8 @@ const scheduledExtra=PELEJA_COURSES.modules.filter(m=>m.scheduled).flatMap(m=>m.
 const CARDIO_PAUSED_WEEKS=['2026-10-19','2026-10-26'];
 const cardioDay=t=>new Date(t).toISOString().slice(0,10);
 function cardioMonday(date){const d=new Date(date+'T12:00:00Z');d.setUTCDate(d.getUTCDate()-((d.getUTCDay()+6)%7));return cardioDay(d);}
-function cardioExamDates(){return (typeof facultyRecords!=='undefined'&&Array.isArray(facultyRecords)?facultyRecords:[]).map(e=>e?.date).filter(d=>/^\d{4}-\d{2}-\d{2}$/.test(d||'')).sort();}
+// Every exam of the catalog counts, whatever period is on screen: the whole ranking follows one schedule.
+function cardioExamDates(){return (Array.isArray(globalThis.PELEJA_CATALOG_EXAMS)?globalThis.PELEJA_CATALOG_EXAMS:typeof facultyRecords!=='undefined'&&Array.isArray(facultyRecords)?facultyRecords:[]).map(e=>e?.date).filter(d=>/^\d{4}-\d{2}-\d{2}$/.test(d||'')).sort();}
 function cardioSchedule(examDates){
  const paused=new Set([...CARDIO_PAUSED_WEEKS,...examDates.map(cardioMonday)]),out=new Map();
  const day=new Date(Date.parse(PELEJA_COURSES.anchorDate+'T12:00:00Z')-extraAnchor*86400000);

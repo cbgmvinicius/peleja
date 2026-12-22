@@ -28,7 +28,7 @@
   if(tab==='materials'){
    let exams=payload.exams.filter(e=>!subject||e.subject===subject);
    if(['next','pending'].includes(exam))exams=exams.filter(e=>!PELEJA_READ_WORKSPACE.examDone(e,day()));
-   if(exam==='next'){const first=exams.filter(e=>e.date).sort((a,b)=>a.date.localeCompare(b.date))[0];exams=first?exams.filter(e=>e.date===first.date):[];}
+   if(exam==='next'){const first=exams.filter(e=>e.date).sort((a,b)=>a.date.localeCompare(b.date))[0];if(first)exams=exams.filter(e=>e.date===first.date);}
    else if(!['all','pending'].includes(exam))exams=exams.filter(e=>e.type===exam);
    const ids=new Set(exams.flatMap(e=>e.materialIds||[]));
    const rows=payload.materials.filter(m=>(!subject||m.subject===subject)&&(exam==='all'||ids.has(m.id))&&`${m.title} ${m.subject} ${m.specialty||''}`.toLocaleLowerCase('pt-BR').includes(search.toLocaleLowerCase('pt-BR'))).sort((a,b)=>(a.classDate||'9999').localeCompare(b.classDate||'9999'));

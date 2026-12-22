@@ -2,16 +2,16 @@
  if(!globalThis.PELEJA_CONNECTED)return;
  document.title='Peleja';
  const gate=$('connectionGate'),status=gate.querySelector('p');
- let client=null,version=0,currentSession=null,loading=false,writer=null,isAdmin=false,simulations=null,courses=null,dashboard=null,importer=null,solver=null,review=null,profileName="Conta",pendingConflict=null;
+ let client=null,version=0,currentSession=null,loading=false,writer=null,isAdmin=false,simulations=null,courses=null,dashboard=null,period=null,importer=null,solver=null,review=null,profileName="Conta",pendingConflict=null;
  const writeSelector='[data-exam-menu],#new,[data-create],#facultyCreate,#facultyDemo,#settingsImport,#settingsExport';
  // Block mutations before any demo event handler, including keyboard activation.
  document.addEventListener('click',event=>{if(event.target.closest(writeSelector)&&((!isAdmin&&!event.target.closest('#new,[data-create=questions]'))||event.target.closest('#facultyDemo,#settingsImport,#settingsExport'))){event.preventDefault();event.stopImmediatePropagation();}},true);
  document.addEventListener('submit',event=>{if(loading){event.preventDefault();event.stopImmediatePropagation();return;}if(!['questionsForm','facultyForm','mockForm',...(isAdmin?['subjectForm','mockKeyForm']:[])].includes(event.target.id)){event.preventDefault();event.stopImmediatePropagation();}},true);
  document.addEventListener('click',event=>{if((writer?.busy||loading)&&event.target.closest('[data-study],[data-round-edit],[data-round-delete],#questionsSave,#facultyForm [type=submit],#profileExit,#refresh,[data-extra-check],[data-create],[data-edit-menu],[data-exam-menu],[data-mock-menu],#settingsTheme,#settingsMotion')){event.preventDefault();event.stopImmediatePropagation();}},true);
  function lockContent(){
-  simulations?.reset();courses?.reset();dashboard?.reset();importer?.reset();solver?.reset();review?.reset();isAdmin=false;app.dataset.previewRole='participant';writer?.clear();document.documentElement.classList.add('connected-loading');gate.hidden=false;gate.classList.remove('entry-error');
+  simulations?.reset();courses?.reset();dashboard?.reset();period?.reset();importer?.reset();solver?.reset();review?.reset();isAdmin=false;app.dataset.previewRole='participant';writer?.clear();document.documentElement.classList.add('connected-loading');gate.hidden=false;gate.classList.remove('entry-error');
   document.querySelectorAll('dialog[open]').forEach(d=>d.close());
-  data=[];facultyRecords=[];resetStandaloneQuestions();$('library').replaceChildren();$('facultyList').replaceChildren();
+  data=[];facultyRecords=[];globalThis.PELEJA_CATALOG_EXAMS=null;resetStandaloneQuestions();$('library').replaceChildren();$('facultyList').replaceChildren();
  }
  const accessUrl=()=>{const token=new URLSearchParams(location.search).get('import'),next=token&&/^[\w-]{1,80}$/.test(token)?'#questoes/import='+token:location.hash;return '../access/'+(next?'?next='+encodeURIComponent(next):'');};
  // No saved session is not an error: keep the splash and hand over to the access page, which returns to this route after sign-in.
@@ -48,7 +48,8 @@
   isFacultyPerformed=e=>PELEJA_READ_WORKSPACE.examDone({...e,total:e.q},localQuestionDate());
   window.libraryExamCodes=(mode,subject)=>{
    let exams=facultyRecords.filter(e=>(!subject||e.subject===subject)&&!isFacultyPerformed(e));
-   if(mode==='next'){const first=exams.filter(e=>e.date).sort((a,b)=>a.date.localeCompare(b.date))[0];exams=first?exams.filter(e=>e.date===first.date):[];}
+   // While no upcoming exam has a date, "next" is all of them: the Biblioteca opens on this filter.
+   if(mode==='next'){const first=exams.filter(e=>e.date).sort((a,b)=>a.date.localeCompare(b.date))[0];if(first)exams=exams.filter(e=>e.date===first.date);}
    return [...new Set(exams.flatMap(e=>e.materialCodes))];
   };
   function setSaving(active){
@@ -153,17 +154,21 @@
     // Keep source IDs intact; use an unambiguous, selector-safe key only for rendering.
     const domKey=(prefix,id)=>prefix+Array.from(new TextEncoder().encode(id),n=>n.toString(16).padStart(2,'0')).join('');
     standaloneQuestions={...projected.questions,questionBase:{q:0,c:0,w:0}};
-    data=projected.subjects.map(m=>({...m,questionBase:{q:0,c:0,w:0},sourceId:m.id,code:domKey('m-',m.id)}));
-    facultyRecords=projected.exams.map(e=>({...e,sourceId:e.id,id:domKey('e-',e.id),materialCodes:e.materialCodes.map(id=>domKey('m-',id))}));
+    // Biblioteca and Provas show one period; what belongs to the others stays saved, only out of the screen.
+    const shown=x=>period.shows(x.period);globalThis.PELEJA_CATALOG_EXAMS=projected.exams.map(e=>({date:e.date}));
+    editorCurriculum=period.current?editorCurricula[period.current]||{}:editorCurricula[7];
+    data=projected.subjects.filter(shown).map(m=>({...m,questionBase:{q:0,c:0,w:0},sourceId:m.id,code:domKey('m-',m.id)}));
+    facultyRecords=projected.exams.filter(shown).map(e=>({...e,sourceId:e.id,id:domKey('e-',e.id),materialCodes:e.materialCodes.map(id=>domKey('m-',id))}));
     const selectedSubject=$('subject').value;
     $('subject').replaceChildren(new Option('Todas as disciplinas',''),...[...new Set(data.map(m=>m.subject))].sort().map(s=>new Option(s,s)));
     if([...$('subject').options].some(o=>o.value===selectedSubject))$('subject').value=selectedSubject;
     const selected=$('exam').value||'next';$('exam').replaceChildren(...[['next','Próxima prova'],['pending','Provas pendentes'],['all','Todas as provas'],...[...new Set(facultyRecords.map(e=>e.type))].sort().map(s=>[s,s])].map(([v,t])=>new Option(t,v)));$('exam').value=[...$('exam').options].some(o=>o.value===selected)?selected:'all';
     courses?.hydrate(remote);render();renderFacultyPage();syncFilterControls();
   }
-  dashboard=PELEJA_INSTALL_DASHBOARD({client,getUser:()=>currentSession?.user?.id,getName:()=>profileName});
+  period=PELEJA_INSTALL_PERIOD({client,getUser:()=>currentSession?.user?.id,ready:()=>!loading&&!writer.busy&&!writer.blocked,onChange:()=>{hydrate(writer.snapshot);renderDashboard();dashboard.load();}});
+  dashboard=PELEJA_INSTALL_DASHBOARD({client,getUser:()=>currentSession?.user?.id,getName:()=>profileName,getPeriod:()=>period.current});
   courses=PELEJA_INSTALL_COURSES({writer,allowed:()=>isAdmin,saveChange,client,getUser:()=>currentSession?.user?.id});
-  PELEJA_INSTALL_ADMIN({writer,allowed:()=>isAdmin,saveChange,hydrate});
+  PELEJA_INSTALL_ADMIN({writer,allowed:()=>isAdmin,saveChange,hydrate,getPeriod:()=>period.current});
   simulations=PELEJA_INSTALL_SIMULATIONS({client,writer,getUser:()=>currentSession?.user?.id,allowed:()=>isAdmin,saveChange,setSaving,refreshAccount:()=>refresh(currentSession)});
   const accountProfile=PELEJA_INSTALL_PROFILE({client,getSession:()=>currentSession,getName:()=>profileName,onName:name=>{profileName=name;},onReload:()=>{simulations.load();dashboard.load();}});
   importer=PELEJA_INSTALL_IMPORT({client,allowed:()=>isAdmin});review=PELEJA_INSTALL_QUESTION_REVIEW({client,allowed:()=>isAdmin});
@@ -191,11 +196,11 @@
    status.textContent='Carregando sua Biblioteca e suas Provas…';
    try{
     // One round trip instead of three; the access answer is still judged first.
-    const [access,profile,remote]=await Promise.all([client.rpc('has_peleja_access'),client.from('profiles').select('id,display_name,role').eq('id',session.user.id).maybeSingle(),client.rpc('get_workspace')]);if(ticket!==version)return;
+    const [access,profile,remote,studyPeriod]=await Promise.all([client.rpc('has_peleja_access'),client.from('profiles').select('id,display_name,role').eq('id',session.user.id).maybeSingle(),client.rpc('get_workspace'),Promise.resolve(client.rpc('study_period')).catch(()=>null)]);if(ticket!==version)return;
     if(access.error||access.data!==true)throw Error('Sua conta ainda não está autorizada.');
     if(profile.error)throw profile.error;if(remote.error)throw remote.error;
     confirmedPrefs={dark:false,motion:true,...remote.data.payload?.preferences?.pelejaNext};Object.assign(previewPrefs,confirmedPrefs);applyPreviewPrefs();
-    hydrate(remote.data);
+    period.load(studyPeriod?.data);hydrate(remote.data);
     profileName=profile.data?.display_name||'Conta';isAdmin=profile.data?.role==='admin';app.dataset.previewRole=isAdmin?'admin':'participant';
     $('profile').textContent=(profile.data?.display_name||'Conta').slice(0,1).toLocaleUpperCase('pt-BR');$('profile').setAttribute('aria-label',`Perfil de ${profile.data?.display_name||'usuário'}`);
     $('refresh').title='Sincronizar';$('refresh').setAttribute('aria-label','Sincronizar');
@@ -211,7 +216,7 @@
      const now=['dashboardPage','extraPage','mockPage','performancePage'].find(id=>$(id)&&!$(id).hidden);
      if(now==='dashboardPage')renderDashboard();else if(now==='mockPage')renderMocks();else if(now==='performancePage')renderGeneralRanking();else if(now==='extraPage'&&view==='extraPage'&&course&&extraActive===course)openExtraCourse(course);
      if(!silent)toast(results.every(Boolean)?'Sincronizado':'Dados atualizados parcialmente · tente sincronizar novamente',results.every(Boolean)?'refresh':'info');}
-    lastSynced=Date.now();
+    lastSynced=Date.now();period.ask();
     return true;
    }catch(error){if(manual){if(ticket===version&&!silent)toast('Não foi possível sincronizar. Tente novamente.','info');}else if(ticket===version)fail(error.message==='Sua conta ainda não está autorizada.'?error.message:'Não foi possível carregar os dados. Volte ao acesso e tente novamente.');}
    finally{if(ticket===version){loading=false;rememberRoute();}if(manual){button.classList.remove('is-syncing');button.disabled=false;button.removeAttribute('aria-busy');}}
