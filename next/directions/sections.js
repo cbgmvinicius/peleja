@@ -1,7 +1,7 @@
 // Header sections. Preparatório holds two pages (Simulados e provas, Ranking), each with its own button; the header
-// button opens the one last used. Preparatório, Pomodoro and Cursos extras are only for some members (allow).
+// button opens the one last used. Preparatório and Cursos extras are only for some members (allow).
 (()=>{
- const SECTIONS={navPrep:['navMocks','navPerformance']},RESTRICTED={navPrep:['mockPage','performancePage'],navPomodoro:['pomodoroPage'],navCourses:['extraPage']};
+ const SECTIONS={navPrep:['navMocks','navPerformance']},RESTRICTED={navPrep:['mockPage','performancePage'],navCourses:['extraPage']};
  const last={},tabs=$('sectionTabs');
  let allowed=true;
  const activePage=ids=>ids.find(id=>$(id).classList.contains('selected'));
@@ -22,7 +22,6 @@
  function allow(value){
   allowed=value;
   for(const id of Object.keys(RESTRICTED))$(id).hidden=!value;
-  if($('pomodoroSettingsEdit'))$('pomodoroSettingsEdit').hidden=!value;
   if(!value&&Object.values(RESTRICTED).flat().some(id=>$(id)&&!$(id).hidden))showDashboard();
  }
  for(const section of Object.keys(SECTIONS))$(section).onclick=()=>$(target(section)).click();

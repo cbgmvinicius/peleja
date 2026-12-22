@@ -87,7 +87,7 @@ update public.simulation_catalog set year=2026,
   where kind is null and board is null and year is null
     and (name ilike 'IAMSPE 2026%' or name ilike '%HARDWORK%' or name ilike '%IDOMED%' or name ilike '2CH PROVA NACIONAL%2026%');
 
--- Preparatório, Pomodoro and Cursos extras: shown only to members with extra_courses, off for whoever joins.
+-- Preparatório and Cursos extras: shown only to members with extra_courses, off for whoever joins.
 -- What was saved in them is kept either way.
 do $$
 begin

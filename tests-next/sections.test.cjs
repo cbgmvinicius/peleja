@@ -1,4 +1,4 @@
-// Header sections on screen: navigation, both rankings, filters and labels, and who sees Preparatório, Pomodoro and Cursos extras.
+// Header sections on screen: navigation, both rankings, filters and labels, and who sees Preparatório and Cursos extras.
 const {JSDOM}=require('jsdom'),fs=require('fs'),path=require('path'),assert=require('node:assert/strict');
 const root=path.join(__dirname,'../next/directions'),html=fs.readFileSync(path.join(root,'index.html'),'utf8'),wait=(ms=30)=>new Promise(r=>setTimeout(r,ms));
 async function open({hash='',old=false,extras=false,role='member',period=8}={}){
@@ -40,17 +40,15 @@ const shown=$=>['dashboardPage','libraryPage','facultyPage','collegeRankingPage'
   assert.deepEqual([...w.document.querySelectorAll('header nav button.selected')].map(b=>b.id),[nav||id]);
   const phone=q(`.mobile-tabs [data-target=${nav||id}]`);if(phone)assert.equal(phone.getAttribute('aria-current'),'true');assert.equal(q('.mobile-tabs [data-more]').classList.contains('is-active'),!phone,id);
  }
- q('.mobile-sheet [data-target=navPrep]').click();await wait();assert.equal(shown($),'performancePage');assert.equal($('pomodoroSettingsEdit').hidden,false);
+ q('.mobile-sheet [data-target=navPrep]').click();await wait();assert.equal(shown($),'performancePage');
  assert.deepEqual([...w.PELEJA_MOBILE_NAV.order()],['navDashboard','navLibrary','navFaculty','navCollegeRanking','navMocks','navPerformance','navPomodoro']);
  // Losing the access while on one of them goes back to the Painel.
- w.PELEJA_SECTIONS.allow(false);await wait();assert.equal(shown($),'dashboardPage');assert.equal(q('.mobile-tabs [data-more]').hidden,true);w.close();}
- // For everyone else: four tabs, and the addresses of the hidden sections go to the Painel.
- for(const hash of ['#simulados','#ranking','#pomodoro','#cursos']){const {w,$}=await open({hash});assert.equal(shown($),'dashboardPage',hash);
-  assert.deepEqual(names(w),['Painel','Biblioteca','Provas','Ranking']);assert.deepEqual(bar(w),['Painel','Biblioteca','Provas','Ranking']);
-  assert.deepEqual([...w.PELEJA_MOBILE_NAV.order()],['navDashboard','navLibrary','navFaculty','navCollegeRanking']);assert.equal($('pomodoroSettingsEdit').hidden,true);
-  // A session already on keeps its mini player, so it can be finished; it does not open the hidden page.
-  if(hash==='#pomodoro'){w.PELEJA_POMODORO.actions.toggle();await wait();assert.equal($('pomoMini').hidden,false);$('pomoMini').querySelector('.pomo-mini-info').click();await wait();assert.equal(shown($),'dashboardPage');}
-  w.close();}
+ w.PELEJA_SECTIONS.allow(false);await wait();assert.equal(shown($),'dashboardPage');w.close();}
+ // For everyone else: the addresses of the two hidden sections go to the Painel; Pomodoro stays.
+ for(const [hash,page] of [['#simulados','dashboardPage'],['#ranking','dashboardPage'],['#cursos','dashboardPage'],['#pomodoro','pomodoroPage']]){const {w,$}=await open({hash});assert.equal(shown($),page,hash);
+  assert.deepEqual(names(w),['Painel','Biblioteca','Provas','Ranking','Pomodoro']);
+  assert.deepEqual([...w.document.querySelectorAll('.mobile-sheet-panel button')].filter(b=>!b.hidden).map(b=>b.textContent),['Pomodoro','Configurações']);
+  assert.deepEqual([...w.PELEJA_MOBILE_NAV.order()],['navDashboard','navLibrary','navFaculty','navCollegeRanking','navPomodoro']);w.close();}
  // Ranking of the college: the period only, undated exams included, exams and handouts apart, by discipline.
  {const {w,$,q}=await open({hash:'#ranking-faculdade'}),text=()=>$('collegeRankingContent').textContent,subject=s=>q(`[data-college-subject="${s}"]`);
  assert.equal(shown($),'collegeRankingPage','the address opens the page');assert.equal($('collegeRankingTitle').textContent,'8º período');
@@ -73,5 +71,5 @@ const shown=$=>['dashboardPage','libraryPage','facultyPage','collegeRankingPage'
  {const {w,$,q}=await open({old:true,role:'admin',hash:'#simulados'});assert.equal($('navCourses').hidden,false);assert.equal(w.document.querySelectorAll('#mockList h3').length,2);assert.equal($('mockFilters').hidden,true);
  q('[data-mock-menu]').click();$('mockEdit').click();assert.equal($('mockLabels').hidden,true);$('mockDialog').close();
  $('navCollegeRanking').click();assert.match($('collegeRankingContent').textContent,/80%/);q('[data-college-kind=materials]').click();assert.match($('collegeRankingContent').textContent,/ainda não está disponível/);w.close();}
- console.log('PASS sections: navigation, ranking per discipline of the period, labels and filters, Preparatório/Pomodoro/Cursos extras only for some, works before the SQL');
+ console.log('PASS sections: navigation, ranking per discipline of the period, labels and filters, Preparatório/Cursos extras only for some, works before the SQL');
 })().catch(e=>{console.error(e);process.exit(1);});

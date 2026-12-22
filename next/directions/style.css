@@ -661,7 +661,7 @@ html[data-peleja-motion=off] .exam-countdown{animation:none}
 
 /* Faculdade / Preparatório: the pages of the open section, right above the content. */
 .section-tabs{display:block;margin:-10px 0 26px;border-bottom:1px solid var(--line);font-size:14px}
-.section-tabs[hidden],.section-tabs>[hidden],.app header nav>button[hidden],.settings-workspace .settings-nav button[hidden],#collegeRankingSubjects[hidden],.app .filters[hidden]{display:none!important}
+.section-tabs[hidden],.section-tabs>[hidden],.app header nav>button[hidden],#collegeRankingSubjects[hidden],.app .filters[hidden]{display:none!important}
 .section-tabs>div{display:flex;gap:26px}
 .app .section-tabs button{position:relative;padding:10px 2px 12px;border-radius:0;background:transparent!important;color:var(--muted);font-weight:400}
 .app .section-tabs button.selected{color:var(--accent)!important;font-weight:600}

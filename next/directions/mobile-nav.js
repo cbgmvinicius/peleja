@@ -1,5 +1,5 @@
 // Phone navigation: a bottom tab bar (Painel, Biblioteca, Provas, Ranking, Mais) driving the same
-// header buttons the desktop uses; "Mais" opens a sheet with the remaining sections and settings, for who has them.
+// header buttons the desktop uses; "Mais" opens a sheet with the remaining sections and settings.
 (()=>{
  const svgOf=path=>`<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${path}</svg>`;
  const ICONS={
@@ -34,9 +34,7 @@
  function sync(){
   const active=[...tabs,...more].find(([, ,id])=>document.getElementById(id)?.classList.contains('selected'))?.[2];
   for(const b of bar.querySelectorAll('[data-target]'))b.setAttribute('aria-current',String(b.dataset.target===active));
-  // Without these sections, "Mais" would hold only the settings, which the profile menu already has.
-  let any=false;for(const b of sheet.querySelectorAll('[data-target]')){b.hidden=document.getElementById(b.dataset.target).hidden;any||=!b.hidden;}
-  bar.querySelector('[data-more]').hidden=!any;if(!any)closeSheet();
+  for(const b of sheet.querySelectorAll('[data-target]'))b.hidden=document.getElementById(b.dataset.target).hidden; // not everyone has them all
   bar.querySelector('[data-more]').classList.toggle('is-active',more.some(([, ,id])=>id===active));
  }
  new MutationObserver(sync).observe(document.querySelector('.app header nav'),{attributes:true,subtree:true,attributeFilter:['class','hidden']});sync();
