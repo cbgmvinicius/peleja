@@ -2,10 +2,16 @@ window.PELEJA_INSTALL_ADMIN=({writer,allowed,saveChange,hydrate,getPeriod=()=>nu
  // New subjects and exams belong to the period on screen; an edit keeps the period they already have.
  const newPeriod=()=>getPeriod()?String(getPeriod()):null;
  const ready=()=>allowed()&&!writer.busy&&!writer.blocked;
+ // A new subject can fall outside the current filter, and both can be created from another page.
+ function inSight(change){
+  if(change.kind==='catalog-subject'){const code=data.find(m=>m.sourceId===change.id)?.code;return onScreen([...document.querySelectorAll('[data-row]')].find(row=>row.dataset.row===code));}
+  if(change.kind==='catalog-exam')return onScreen($('facultyList'));
+  return true;
+ }
  function commit(change,close,message){
   if(!ready())return;let draft;const before=writer.snapshot;
   try{draft=writer.previewCatalog(change);}catch(error){toast(error.message,'info');return;}
-  close();hydrate(draft);toast(message,'edit');
+  close();hydrate(draft);acknowledge(message,'edit',inSight(change));
   saveChange(change,()=>{},null,()=>hydrate(before));
  }
  // Select actual exam IDs, not labels: different periods can use the same PR code.
@@ -33,7 +39,7 @@ window.PELEJA_INSTALL_ADMIN=({writer,allowed,saveChange,hydrate,getPeriod=()=>nu
  window.setConnectedResultMode=value=>{mode.dataset.mode=value;counts.hidden=value==='grade';grade.hidden=value!=='grade';$('facultyTotal').required=$('facultyCorrect').required=value==='counts'&&facultyResultOnly;$('facultyTotal').disabled=$('facultyCorrect').disabled=value==='grade';$('facultyGrade').disabled=value!=='grade';$('facultyGrade').required=value==='grade';mode.querySelectorAll('button').forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.resultMode===value)));};
  mode.onclick=event=>{const button=event.target.closest('[data-result-mode]');if(button)setConnectedResultMode(button.dataset.resultMode);};
  const remove=document.createElement('button');remove.id='facultyDeleteResult';remove.type='button';remove.className='editor-cancel danger-text';remove.textContent='Excluir meu resultado';remove.hidden=true;$('facultyForm').querySelector('.editor-footer').prepend(remove);
- remove.onclick=()=>{if(writer.busy||writer.blocked)return;const exam=facultyRecords.find(e=>e.id===facultyId);if(!exam)return;confirmPeleja('Excluir meu resultado?',()=>{if(writer.busy||writer.blocked)return;const before=structuredClone(exam);Object.assign(exam,{q:null,c:null,w:null,grade:null,performed:false,performedOverride:null});closeFaculty(true);renderFacultyPage();toast('Resultado excluído','trash');saveChange({kind:'delete-exam-result',id:exam.sourceId},()=>{},null,()=>{Object.assign(exam,before);renderFacultyPage();});},{description:'Remove somente a tua nota e contagem de questões desta prova.',accept:'Excluir',destructive:true});};
+ remove.onclick=()=>{if(writer.busy||writer.blocked)return;const exam=facultyRecords.find(e=>e.id===facultyId);if(!exam)return;confirmPeleja('Excluir meu resultado?',()=>{if(writer.busy||writer.blocked)return;const before=structuredClone(exam);Object.assign(exam,{q:null,c:null,w:null,grade:null,performed:false,performedOverride:null});closeFaculty(true);renderFacultyPage();acknowledge('Resultado excluído');saveChange({kind:'delete-exam-result',id:exam.sourceId},()=>{},null,()=>{Object.assign(exam,before);renderFacultyPage();});},{description:'Remove somente a tua nota e contagem de questões desta prova.',accept:'Excluir',destructive:true});};
  const baseOpen=openFaculty;openFaculty=(...args)=>{baseOpen(...args);const exam=facultyRecords.find(e=>e.id===facultyId);remove.hidden=!facultyResultOnly||!(exam?.q!=null||exam?.grade!=null);$('facultyGrade').value=exam?.grade??'';setConnectedResultMode(exam?.grade!=null?'grade':'counts');$('facultyResult').hidden=!facultyResultOnly;if(!facultyResultOnly){$('facultyTotal').required=$('facultyCorrect').required=$('facultyGrade').required=false;$('facultyGrade').disabled=true;}facultyInitial=facultySnapshot();};
  window.PELEJA_ADMIN_FACULTY=event=>{
   if(!ready()||!$('facultyDialog').open||!$('facultyForm').reportValidity())return;

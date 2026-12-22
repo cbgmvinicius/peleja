@@ -89,7 +89,7 @@ $('facultyForm').onsubmit=event=>{
   const previous=facultyRecords.find(x=>x.id===facultyId);
   const exam={...(facultyRecords.find(x=>x.id===facultyId)||{}),id:facultyId||crypto.randomUUID(),subject,type:$('facultyType').value,date:$('facultyDate').value,materialCodes,q,c,w:hasCounts?q-c:null};
   const index=facultyRecords.findIndex(x=>x.id===facultyId);if(index>=0)facultyRecords[index]=exam;else facultyRecords.push(exam);
-  closeFaculty(true,()=>{if(typeof showFacultyPage==='function'){ showFacultyPage(); }if(hasCounts&&(facultyResultOnly||previous?.q!==q||previous?.c!==c)){celebrateFacultyResult(exam,previous?.q!=null);}else toast(index>=0?'Prova atualizada':'Prova cadastrada',index>=0?'edit':'calendar');});
+  closeFaculty(true,()=>{if(typeof showFacultyPage==='function'){ showFacultyPage(); }if(hasCounts&&(facultyResultOnly||previous?.q!==q||previous?.c!==c)){celebrateFacultyResult(exam,previous?.q!=null);}else acknowledge(index>=0?'Prova atualizada':'Prova cadastrada');});
 };
 $('facultyResult').querySelector('summary').onclick=event=>{
   event.preventDefault();const panel=$('facultyResult'),expand=facultyDisclosureAnimation?!facultyDisclosureTarget:!panel.open,start=panel.getBoundingClientRect().height;

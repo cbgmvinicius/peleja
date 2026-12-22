@@ -9,15 +9,14 @@ globalThis.PELEJA_INSTALL_QUESTION_REVIEW=({client,allowed})=>{
  const kindName=k=>KINDS.find(x=>x[0]===k)?.[1]||'Outro';
  const dialog=el('dialog',{id:'qrDialog',className:'qr-dialog'});app.append(dialog);
  const close=()=>{if(dialog.open)dialog.close();};
- dialog.addEventListener('click',e=>{if(e.target===dialog&&!dialog.dataset.busy)close();});
- function shell(kicker,title,body,footer){
-  const x=el('button',{type:'button',className:'icon',textContent:'✕',onclick:()=>guardClose()});x.setAttribute('aria-label','Fechar');
+  function shell(kicker,title,body,footer){
+  const x=el('button',{type:'button',className:'icon',innerHTML:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="m7 7 10 10M7 17 17 7"/></svg>',onclick:()=>guardClose()});x.setAttribute('aria-label','Fechar');
   dialog.replaceChildren(el('div',{className:'qr-body'},el('div',{className:'editor-heading'},el('div',{},el('span',{className:'editor-kicker',textContent:kicker}),el('h2',{textContent:title})),x),el('div',{className:'qr-scroll'},...body),footer?el('div',{className:'editor-footer'},...footer):null));
   if(!dialog.open)dialog.showModal();
   motion(dialog.querySelector('.qr-body'),[{opacity:0,transform:'translateY(8px)'},{opacity:1,transform:'none'}],{duration:220,easing:'cubic-bezier(.22,1,.36,1)'});
  }
  let dirty=()=>false;
- function guardClose(){if(dirty())confirmPeleja('Descartar as alterações?',()=>{dirty=()=>false;close();});else close();}
+ function guardClose(){if(dialog.dataset.busy)return;if(dirty())confirmPeleja('Descartar as alterações?',()=>{dirty=()=>false;close();});else close();}
  dialog.addEventListener('cancel',e=>{e.preventDefault();guardClose();});
  dialog.addEventListener('close',()=>{dirty=()=>false;});
 
@@ -128,7 +127,7 @@ globalThis.PELEJA_INSTALL_QUESTION_REVIEW=({client,allowed})=>{
    const bad=v.q.findIndex(q=>!q.question||q.answerOptions.some(o=>!o.text||!o.rationale));if(bad>=0)throw Error(`Questão ${bad+1}: enunciado, alternativas e comentários não podem ficar vazios.`);
    const r=await client.rpc('question_set_update',{p_id:setId,p_title:v.t,p_questions:v.q});if(r.error)throw r.error;
   }
-  save.onclick=async()=>{save.disabled=true;error.textContent='';try{await persist();dirty=()=>false;close();toast('Questões atualizadas','info');globalThis.PELEJA_REFRESH_SOLVER?.();onChange();}catch(e){error.textContent=message(e);}finally{save.disabled=false;}};
+  save.onclick=async()=>{save.disabled=true;error.textContent='';try{await persist();dirty=()=>false;close();acknowledge('Questões atualizadas');globalThis.PELEJA_REFRESH_SOLVER?.();onChange();}catch(e){error.textContent=message(e);}finally{save.disabled=false;}};
   shell('EDITAR QUESTÕES',`${set.questions.length} ${set.questions.length===1?'questão':'questões'}`,[el('label',{className:'editor-field'},el('span',{textContent:'Título do conjunto'}),title),el('p',{className:'qr-lead',textContent:'Dá para corrigir textos, comentários, a dica e qual alternativa é a certa. A quantidade de questões e de alternativas fica a mesma.'}),...forms.map(f=>f.box),error],[el('button',{type:'button',className:'editor-cancel',textContent:'Cancelar',onclick:()=>guardClose()}),save]);
   editing={setId,persist};
   if(focusIndex!=null)setTimeout(()=>forms[focusIndex]?.box.scrollIntoView?.({block:"start"}),60);
@@ -149,7 +148,7 @@ globalThis.PELEJA_INSTALL_QUESTION_REVIEW=({client,allowed})=>{
   const decide=async ok=>{
    accept.disabled=reject.disabled=true;
    try{if(ok&&inEditor&&editing&&dirty())await editing.persist();const r=await client.rpc('question_suggestion_review',{p_id:s.id,p_accept:ok});if(r.error)throw r.error;
-    toast(ok?'Sugestão aceita':'Sugestão recusada','info');if(inEditor){if(!dirty()){card.remove();}else{dirty=()=>false;close();globalThis.PELEJA_REFRESH_SOLVER?.();}}else card.replaceWith(reviewCard({...s,status:ok?'accepted':'rejected'}));onChange();}
+    acknowledge(ok?'Sugestão aceita':'Sugestão recusada');if(inEditor){if(!dirty()){card.remove();}else{dirty=()=>false;close();globalThis.PELEJA_REFRESH_SOLVER?.();}}else card.replaceWith(reviewCard({...s,status:ok?'accepted':'rejected'}));onChange();}
    catch(e){toast(message(e),'info');accept.disabled=reject.disabled=false;}
   };
   accept.onclick=()=>decide(true);reject.onclick=()=>confirmPeleja('Recusar esta sugestão?',()=>decide(false),{description:'Ela sai da fila e quem enviou vê que foi recusada.',accept:'Recusar'});
@@ -166,7 +165,7 @@ globalThis.PELEJA_INSTALL_QUESTION_REVIEW=({client,allowed})=>{
  }
 
  // ---------- bell (administrators): notifications, suggestions stacked into one entry ----------
- const BELL='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 16V11a6 6 0 0 1 12 0v5l1.5 2h-15Z"/><path d="M10 20.5a2 2 0 0 0 4 0"/></svg>';
+ const BELL='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 16V11a6 6 0 0 1 12 0v5l1.5 2h-15Z"/><path d="M10 20.5a2 2 0 0 0 4 0"/></svg>';
  const bell=el('button',{type:'button',className:'icon qr-bell',id:'notifyBell',hidden:true,innerHTML:BELL});bell.setAttribute('aria-label','Notificações');bell.setAttribute('aria-expanded','false');
  const count=el('span',{className:'qr-bell-count',hidden:true});bell.append(count);
  const panel=el('div',{className:'event-menu qr-bell-panel',id:'notifyPanel',hidden:true});app.append(panel);
@@ -175,7 +174,7 @@ globalThis.PELEJA_INSTALL_QUESTION_REVIEW=({client,allowed})=>{
  const closePanel=()=>{panel.hidden=true;bell.setAttribute('aria-expanded','false');};
  function drawPanel(){
   const items=[];
-  if(pending)items.push(el('button',{type:'button',className:'qr-note-item',onclick:()=>{closePanel();tab='pending';queue();}},el('span',{className:'qr-note-icon',innerHTML:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4.5 19.5l1-4.2L15.8 5a2 2 0 0 1 2.9 0l.3.3a2 2 0 0 1 0 2.9L8.7 18.5Z"/></svg>'}),
+  if(pending)items.push(el('button',{type:'button',className:'qr-note-item',onclick:()=>{closePanel();tab='pending';queue();}},el('span',{className:'qr-note-icon',innerHTML:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4.5 19.5l1-4.2L15.8 5a2 2 0 0 1 2.9 0l.3.3a2 2 0 0 1 0 2.9L8.7 18.5Z"/></svg>'}),
    el('span',{className:'qr-note-text'},el('b',{textContent:pending===1?'1 sugestão de questão':`${pending} sugestões de questões`}),el('small',{textContent:'Esperando sua análise'})),el('span',{className:'qr-note-count',textContent:String(pending)})));
   items.push(el('button',{type:'button',className:'qr-note-item qr-note-history',onclick:()=>{closePanel();tab='history';queue();}},el('span',{className:'qr-note-text'},el('small',{textContent:'Ver sugestões já revisadas'}))));
   if(!pending)items.unshift(el('p',{className:'qr-note-empty',textContent:'Nada novo por aqui.'}));

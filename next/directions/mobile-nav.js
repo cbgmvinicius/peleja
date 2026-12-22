@@ -1,7 +1,7 @@
 // Phone navigation: a bottom tab bar (Painel, Faculdade, Preparatório, Pomodoro, Mais) driving the same
 // header buttons the desktop uses; "Mais" opens a sheet with the remaining sections and settings.
 (()=>{
- const svgOf=path=>`<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${path}</svg>`;
+ const svgOf=path=>`<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${path}</svg>`;
  const ICONS={
   painel:'<path d="M4 11.5 12 5l8 6.5V19a1.5 1.5 0 0 1-1.5 1.5H15v-5h-6v5H5.5A1.5 1.5 0 0 1 4 19Z"/>',
   faculdade:'<path d="M5 4.5h4v15H5zM10.5 4.5h4v15h-4zM16 5.2l3.6-.9 3 14.4-3.6.8z"/>',
@@ -18,11 +18,15 @@
  const sheet=document.createElement('div');sheet.className='mobile-sheet';sheet.hidden=true;
  sheet.innerHTML=`<div class="mobile-sheet-backdrop" data-close></div><div class="mobile-sheet-panel" role="dialog" aria-modal="true" aria-label="Mais seções"><span class="mobile-sheet-handle" aria-hidden="true"></span>${more.map(([key,label,target])=>`<button type="button" data-target="${target}">${svgOf(ICONS[key])}<span>${label}</span></button>`).join('')}<hr><button type="button" data-settings>${svgOf(ICONS.settings)}<span>Configurações</span></button></div>`;
  app.append(bar,sheet);
+ // What sticks under the top bar needs its height, which changes with the width and the text size.
+ const header=app.querySelector('header');
+ if(globalThis.ResizeObserver)new ResizeObserver(()=>app.style.setProperty('--header-height',header.offsetHeight+'px')).observe(header);
  const toTop=()=>{try{document.scrollingElement?.scrollTo?.({top:0});}catch{}};
  function openSheet(){sheet.hidden=false;bar.querySelector('[data-more]').setAttribute('aria-expanded','true');const panel=sheet.querySelector('.mobile-sheet-panel');motion(panel,[{transform:'translateY(100%)'},{transform:'none'}],{duration:280,easing:'cubic-bezier(.22,1,.36,1)'});motion(sheet.querySelector('.mobile-sheet-backdrop'),[{opacity:0},{opacity:1}],{duration:200});panel.querySelector('button').focus();}
  function closeSheet(){if(sheet.hidden)return;bar.querySelector('[data-more]').setAttribute('aria-expanded','false');const out=motion(sheet.querySelector('.mobile-sheet-panel'),[{transform:'none'},{transform:'translateY(100%)'}],{duration:200,easing:'cubic-bezier(.4,0,1,1)'});motion(sheet.querySelector('.mobile-sheet-backdrop'),[{opacity:1},{opacity:0}],{duration:200});if(out)out.onfinish=()=>{sheet.hidden=true;};else sheet.hidden=true;}
  bar.addEventListener('click',event=>{const b=event.target.closest('button');if(!b)return;if(b.hasAttribute('data-more')){sheet.hidden?openSheet():closeSheet();return;}closeSheet();slideTo(b.dataset.target);});
  sheet.addEventListener('click',event=>{if(event.target.closest('[data-close]')){closeSheet();return;}const b=event.target.closest('button');if(!b)return;closeSheet();if(b.hasAttribute('data-settings'))document.getElementById('profileSettings')?.click();else{document.getElementById(b.dataset.target)?.click();toTop();}});
+ sheet.addEventListener('sheet-close',closeSheet); // pulled down (sheets.js)
  addEventListener('keydown',event=>{if(event.key==='Escape')closeSheet();});
  // Mirror the active section of the header navigation.
  function sync(){

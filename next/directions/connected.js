@@ -120,7 +120,7 @@
    const round={id:questionRoundId||crypto.randomUUID(),date:$('questionsDate').value,q:Number($('questionsTotal').value),c:Number($('questionsCorrect').value)};round.w=round.q-round.c;if(!questionsCode){round.subject=$('questionsDiscipline').value;round.specialty=$('questionsSpecialty').value;}
    const before=structuredClone({q:m.q,c:m.c,w:m.w,questionRounds:m.questionRounds,questionBase:m.questionBase});
    const index=m.questionRounds.findIndex(r=>r.id===round.id);if(index>=0)m.questionRounds[index]=round;else m.questionRounds.push(round);recount(m);
-   render();resetQuestionFields();closeQuestions(true);if(editing)toast('Rodada atualizada','edit');else celebrateQuestionRound(round);
+   render();resetQuestionFields();closeQuestions(true);if(editing)acknowledge('Rodada atualizada','edit',!!questionsCode);else celebrateQuestionRound(round);
    saveChange({kind:questionsCode?'round':'session',id:m.sourceId,round},()=>clearDraft(),null,()=>{clearQuestionCelebration();Object.assign(m,before);render();keepDraft({kind:'round',id:m.sourceId,round});});
   };
   const roundHistoryClick=$('questionsHistory').onclick;
@@ -130,7 +130,7 @@
    confirmPeleja('Excluir rodada?',()=>{
     if(writer.busy||writer.blocked)return;
     const before=structuredClone({q:m.q,c:m.c,w:m.w,questionRounds:m.questionRounds});
-    m.questionRounds=m.questionRounds.filter(r=>r.id!==id);recount(m);render();renderQuestionHistory();resetQuestionFields();toast('Rodada excluída','trash');
+    m.questionRounds=m.questionRounds.filter(r=>r.id!==id);recount(m);render();renderQuestionHistory();resetQuestionFields();acknowledge('Rodada excluída');
     saveChange({kind:questionsCode?'delete-round':'delete-session',id:m.sourceId,roundId:id},()=>{},'questionsError',()=>{Object.assign(m,before);render();if($('questionsDialog').open)renderQuestionHistory();});
    },{description:'Os totais serão recalculados.',accept:'Excluir',destructive:true});
   };
@@ -144,7 +144,7 @@
     if(writer.busy||writer.blocked)return;
     const before=structuredClone(exam);let failed=false;
     Object.assign(exam,direct?{q:null,c:null,w:null,grade,performed:true,performedOverride:true}:{q,c,w:q-c,grade:null,performed:true,performedOverride:true});renderFacultyPage();
-    closeFaculty(true,()=>{showFacultyPage();if(!failed){if(direct)toast('Nota salva','edit');else celebrateFacultyResult(exam,updated);}});
+    closeFaculty(true,()=>{showFacultyPage();if(!failed){if(direct)acknowledge('Nota salva');else celebrateFacultyResult(exam,updated);}});
     saveChange(direct?{kind:'grade',id:exam.sourceId,grade}:{kind:'exam',id:exam.sourceId,q,c},()=>clearDraft(),null,()=>{failed=true;clearQuestionCelebration();Object.assign(exam,before);renderFacultyPage();keepDraft({kind:'exam',id:exam.sourceId,q,c,grade:direct?grade:null});});
    };
    if(direct&&exam.q!=null)confirmPeleja('Substituir o resultado por questões?',run,{description:'A nota direta substituirá a contagem de questões desta prova.',accept:'Salvar'});else if(!direct&&exam.grade!=null)confirmPeleja('Substituir a nota direta?',run,{description:'O resultado por questões substituirá a nota registrada anteriormente.',accept:'Salvar'});else run();
