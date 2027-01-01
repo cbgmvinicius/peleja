@@ -1,0 +1,216 @@
+/* "Resolver questões": one question at a time, in the same dialog family as the app's menus. */
+#solverDialog{top:clamp(16px,4dvh,40px);bottom:auto;margin:0 auto;width:min(760px,calc(100% - 32px));height:calc(100dvh - clamp(16px,4dvh,40px)*2);max-height:860px;padding:0;border:1px solid var(--line);border-radius:26px;background:var(--surface);color:var(--ink);box-shadow:0 24px 100px #0004;overflow:hidden}
+#solverDialog[open]{display:flex}
+#solverDialog::backdrop{background:#1319137a}
+.solver-shell{display:flex;flex-direction:column;flex:1;min-height:0}
+.solver-top{display:flex;align-items:center;gap:16px;padding:22px 26px 14px}
+.solver-place{flex:1;min-width:0}
+.solver-place h2{margin:4px 0 0;font-size:19px;font-weight:500;letter-spacing:-.3px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.solver-clock{padding:7px 12px;border-radius:20px;background:var(--soft);color:var(--accent);font-size:14px;font-variant-numeric:tabular-nums;letter-spacing:.3px;transition:background .2s,color .2s}
+.solver-clock[data-over=true]{background:color-mix(in srgb,var(--negative) 16%,var(--surface));color:var(--negative)}
+.solver-progress{height:3px;margin:0 26px;border-radius:3px;background:var(--soft);overflow:hidden}
+.solver-progress span{display:block;height:100%;width:0;background:var(--accent);border-radius:inherit;transition:width .4s cubic-bezier(.22,1,.36,1)}
+.solver-body{flex:1;min-height:0;overflow-y:auto;overscroll-behavior:contain;padding:22px 26px 12px;scrollbar-width:thin;scrollbar-color:var(--line) transparent}
+#solverDialog .solver-foot{flex-shrink:0;margin:0;padding:14px 26px 20px;border-top:1px solid var(--line);background:var(--surface);flex-wrap:wrap}
+.solver-foot .solver-left{margin-right:auto}
+
+/* setup */
+.solver-lead{margin:0 0 18px;font-size:15px;color:var(--muted)}.solver-lead strong{color:var(--ink);font-weight:500}
+.solver-group{border:0;margin:0 0 18px;padding:0;display:grid;gap:8px}
+.solver-group legend{padding:0;margin-bottom:8px;font-size:13px;font-weight:500}
+.solver-pair{grid-template-columns:1fr 1fr}
+.solver-pair legend{grid-column:1/-1}
+.solver-choice{position:relative;display:flex;gap:12px;align-items:flex-start;padding:14px 16px;border:1px solid var(--line);border-radius:16px;cursor:pointer;transition:border-color .18s,background .18s}
+.solver-choice:hover{background:var(--soft)}
+.solver-choice input{margin:3px 0 0;accent-color:var(--accent)}
+.solver-choice:has(input:checked){border-color:var(--accent);background:color-mix(in srgb,var(--accent) 8%,var(--surface))}
+.solver-choice:has(input:focus-visible){outline:2px solid var(--accent);outline-offset:3px}
+.solver-choice-text{display:grid;gap:3px}.solver-choice-text strong{font-weight:500;font-size:14px}.solver-choice-text small{color:var(--muted);font-size:12px;line-height:1.45}
+.solver-minutes{grid-column:1/-1;max-width:180px;margin:4px 0 0}
+.solver-resume{display:flex;align-items:center;justify-content:space-between;gap:14px;margin:0 0 18px;padding:14px 16px;border-radius:16px;background:var(--soft)}
+.solver-resume div{display:grid;gap:2px}.solver-resume strong{font-weight:500}.solver-resume small{color:var(--muted);font-size:12px}
+.solver-section-title{margin:6px 0 6px;font-size:12px;color:var(--muted)}
+.solver-past{display:flex;justify-content:space-between;padding:9px 0;border-top:1px solid var(--line);font-size:13px;color:var(--muted)}.solver-past b{color:var(--ink);font-weight:500}
+.solver-note{font-size:12.5px;color:var(--muted)}
+
+/* question */
+.solver-stem{margin:0 0 20px;font-size:17px;line-height:1.6;font-weight:500;letter-spacing:-.1px;white-space:pre-line}
+.solver-options{list-style:none;margin:0;padding:0;display:grid;gap:10px}
+.solver-option{display:grid;grid-template-columns:minmax(0,1fr) auto;align-items:center;border:1px solid var(--line);border-radius:16px;background:var(--canvas);transition:border-color .2s,background .2s,opacity .2s}
+.solver-pick{display:flex;gap:12px;align-items:flex-start;width:100%;padding:14px 16px;border-radius:16px;background:transparent;color:inherit;text-align:left;font-size:15px;line-height:1.5}
+.solver-pick:not(:disabled):hover{background:var(--soft)}
+.solver-pick:disabled{cursor:default;opacity:1}
+.solver-letter{flex-shrink:0;display:grid;place-items:center;width:26px;height:26px;border-radius:8px;border:1px solid var(--line);font-size:12px;font-weight:600;color:var(--muted);transition:background .2s,color .2s,border-color .2s}
+.solver-text{padding-top:2px}
+.solver-cut{width:40px;height:40px;margin-right:8px;color:var(--muted);border-radius:12px}
+.solver-cut svg{width:19px;height:19px}
+.solver-cut[aria-pressed=true]{color:var(--negative);background:color-mix(in srgb,var(--negative) 10%,var(--surface))}
+.solver-option[data-cut]{opacity:.55}
+.solver-option[data-cut] .solver-text{text-decoration:line-through;text-decoration-thickness:1.5px}
+.solver-option[data-state=chosen]{border-color:var(--accent);background:color-mix(in srgb,var(--accent) 9%,var(--surface))}
+.solver-option[data-state=chosen] .solver-letter{background:var(--button);border-color:var(--button);color:var(--onbutton)}
+.solver-option[data-state=right]{border-color:color-mix(in srgb,var(--right) 60%,var(--line));background:color-mix(in srgb,var(--right) 9%,var(--surface))}
+.solver-option[data-state=right] .solver-letter{background:var(--right);border-color:var(--right);color:var(--onright)}
+.solver-option[data-state=wrong]{border-color:color-mix(in srgb,var(--negative) 60%,var(--line));background:color-mix(in srgb,var(--negative) 8%,var(--surface))}
+.solver-option[data-state=wrong] .solver-letter{background:var(--negative);border-color:var(--negative);color:var(--ondanger)}
+.solver-option[data-state=idle]{opacity:.82}
+.solver-why{grid-column:1/-1;padding:0 16px 14px 54px;font-size:13.5px;line-height:1.55;color:var(--muted)}
+.solver-why p{margin:4px 0 0}
+.solver-verdict{display:inline-flex;align-items:center;gap:6px;font-size:13px;font-weight:600}
+.solver-verdict svg{width:16px;height:16px}
+.solver-verdict.right{color:var(--right)}.solver-verdict.wrong{color:var(--negative)}
+.solver-hint-toggle{margin-top:16px;padding:8px 14px;border-radius:20px;border:1px solid var(--line);background:transparent;color:var(--ink);font-size:13px}
+.solver-hint-toggle[aria-expanded=true]{background:var(--soft)}
+.solver-hint{display:flex;gap:10px;margin-top:10px;padding:12px 14px;border-radius:14px;background:var(--soft);font-size:13.5px;line-height:1.5}
+.solver-hint svg{width:18px;height:18px;color:#d9864a}.solver-hint p{margin:0}
+
+/* result */
+.solver-score{display:flex;align-items:flex-end;justify-content:space-between;gap:14px;flex-wrap:wrap;margin-bottom:14px}
+.solver-score-label{display:block;font-size:13px;color:var(--muted)}
+.solver-score strong{font-size:34px;font-weight:500;letter-spacing:-.8px}.solver-score strong small{font-size:18px;color:var(--muted);font-weight:400}
+.solver-bar{display:flex;gap:3px;height:10px;margin-bottom:16px;border-radius:10px;overflow:hidden;background:var(--soft)}
+.solver-bar span.right{background:var(--right)}.solver-bar span.wrong{background:var(--negative)}.solver-bar span.skipped{background:var(--line)}
+.solver-filters{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:10px}
+.solver-filters button{display:inline-flex;align-items:center;gap:6px;min-height:34px;padding:6px 12px;border-radius:20px;border:1px solid var(--line);background:transparent;color:var(--muted);font-size:12.5px}
+.solver-filters button[aria-pressed=true]{background:var(--button);border-color:var(--button);color:var(--onbutton)}
+.solver-review-list{list-style:none;margin:0;padding:0;border-top:1px solid var(--line)}
+.solver-review-list li{border-bottom:1px solid var(--line)}
+.solver-review-list button{display:grid;grid-template-columns:10px 26px minmax(0,1fr);gap:10px;align-items:start;width:100%;padding:12px 6px;background:transparent;color:inherit;text-align:left;font-size:13.5px;line-height:1.5;border-radius:10px}
+.solver-review-list button:hover{background:var(--soft)}
+.solver-dot{width:10px;height:10px;margin-top:6px;border-radius:50%}.solver-dot.right{background:var(--right)}.solver-dot.wrong{background:var(--negative)}.solver-dot.skipped{background:var(--line)}
+.solver-review-n{color:var(--muted);font-variant-numeric:tabular-nums}
+.solver-review-q{display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+
+/* row button on the library */
+.solve-action svg{width:20px;height:20px}
+
+@media(max-width:640px){
+ #solverDialog{width:calc(100% - 16px);height:calc(100dvh - 16px);top:8px;max-height:none;border-radius:22px}
+ .solver-top{padding:18px 18px 12px}.solver-progress{margin:0 18px}.solver-body{padding:18px 18px 10px}
+ #solverDialog .solver-foot{padding:12px 18px 16px;gap:8px}
+ .solver-pair{grid-template-columns:1fr}
+ .solver-stem{font-size:16px}.solver-why{padding-left:16px}
+ .solver-foot .solver-left{margin-right:0;flex-basis:100%;order:-1}
+}
+@media(prefers-reduced-motion:reduce){html:not([data-peleja-motion=on]) :is(.solver-progress span,.solver-option,.solver-clock){transition:none}}
+html[data-peleja-motion=off] :is(.solver-progress span,.solver-option,.solver-clock){transition:none}
+/* App-wide input styles must not reach the radio cards or the hidden minutes field. */
+#solverDialog .solver-choice input[type=radio]{appearance:auto;flex:none;width:18px;height:18px;min-width:0;padding:0;margin:2px 0 0;border:0;background:none;box-shadow:none}
+#solverDialog .solver-minutes[hidden]{display:none}
+/* Marked, waiting for "Confirmar resposta" (outlined) vs. confirmed exam answer (filled). */
+.solver-option[data-state=chosen]{border-color:var(--accent);background:color-mix(in srgb,var(--accent) 7%,var(--surface));box-shadow:0 0 0 1px var(--accent) inset}
+.solver-option[data-state=chosen] .solver-letter{background:transparent;border-color:var(--accent);color:var(--accent)}
+.solver-option[data-state=marked]{border-color:var(--accent);background:color-mix(in srgb,var(--accent) 10%,var(--surface))}
+.solver-option[data-state=marked] .solver-letter{background:var(--button);border-color:var(--button);color:var(--onbutton)}
+#solverDialog .solver-hint[hidden]{display:none}
+#solverConfirm:disabled{opacity:.45;filter:saturate(.6)}
+.solver-cut svg{width:22px;height:22px}
+/* Hover lights the whole option row, not only the text part. */
+.solver-pick:not(:disabled):hover{background:transparent}
+.solver-option:has(.solver-pick:not(:disabled):hover){background:var(--soft)}
+.solver-option[data-state=chosen]:has(.solver-pick:hover){background:color-mix(in srgb,var(--accent) 11%,var(--surface))}
+#solverDialog .solver-pick,#solverDialog .solver-pick:is(:hover,:focus-visible,:active){background:transparent!important}
+/* History: delete an attempt; resume card offers "Descartar". */
+.solver-past{align-items:center;gap:12px}.solver-past span{flex:1}
+.solver-past-delete{width:34px;height:34px;color:var(--muted);border-radius:10px}.solver-past-delete:hover{color:var(--negative)}.solver-past-delete svg{width:17px;height:17px}
+.solver-resume-actions{display:flex;gap:8px;align-items:center;flex-shrink:0}
+/* Leaving before the end. */
+.solver-leave{width:min(420px,calc(100% - 32px));padding:24px;border:1px solid var(--line);border-radius:22px;background:var(--surface);color:var(--ink);box-shadow:0 24px 80px #0005}
+.solver-leave::backdrop{background:#13191359}
+.solver-leave h2{margin:0 0 8px;font-size:20px;font-weight:500;letter-spacing:-.3px}
+.solver-leave p{margin:0 0 20px;color:var(--muted);font-size:14px;line-height:1.5}
+.solver-leave-actions{display:grid;gap:8px}
+.solver-leave-actions button{width:100%;min-height:46px;justify-content:center}
+.solver-danger{color:var(--negative)!important}
+@media(max-width:640px){.solver-resume{flex-wrap:wrap}.solver-resume-actions{width:100%;justify-content:flex-end}}
+.solver-resume .solver-resume-actions{display:flex;gap:8px;align-items:center}
+/* Exam card button before any whole-exam set exists. */
+.solve-action.is-empty{opacity:.4;cursor:default}
+.solve-action.is-empty:hover{opacity:.55}
+/* Hint and "Sugerir alteração" on one row */
+.solver-tools-row{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-top:16px}
+.solver-tools-row .solver-hint-toggle{margin-top:0;display:inline-flex;align-items:center;gap:6px}
+.solver-tools-row .solver-hint-toggle svg{width:16px;height:16px}
+.app .solver-suggest,.solver-suggest{margin-left:auto;padding:8px 14px;border-radius:20px;border:1px solid var(--line);background:transparent;color:var(--muted);font-size:13px}
+.app .solver-suggest:hover{color:var(--ink);background:var(--soft)}
+
+/* Lists: cards with the last attempt; administrators rename inline */
+.solver-lists .solver-choice{align-items:center}
+.solver-lists .solver-choice-text{flex:1;min-width:0}
+.app .solver-rename,.app .solver-rename-like{width:32px;height:32px;flex:none;display:inline-grid;place-items:center;border-radius:50%;color:var(--muted);margin-left:6px;vertical-align:middle}
+.app .solver-rename:hover,.app .solver-rename-like:hover{background:var(--soft);color:var(--ink)}
+.solver-rename svg,.solver-rename-like svg{width:16px;height:16px}
+.solver-rename-box{display:flex;gap:8px;align-items:center;margin:0 0 18px;flex-wrap:wrap}
+.solver-rename-input{flex:1 1 220px;min-width:0;padding:10px 12px;border-radius:12px;border:1px solid var(--accent);background:var(--surface);color:var(--ink);font:inherit}
+/* Personalizar: four two-sided choices */
+.solver-advanced{margin:-6px 0 18px;border:1px solid var(--line);border-radius:16px;padding:0 16px}
+.solver-advanced summary{display:flex;align-items:center;gap:10px;padding:12px 0;cursor:pointer;font-size:14px;font-weight:500;list-style:none}
+.solver-advanced summary::-webkit-details-marker{display:none}
+.solver-advanced summary::after{content:"";margin-left:auto;width:8px;height:8px;border-right:1.6px solid currentColor;border-bottom:1.6px solid currentColor;transform:rotate(45deg) translateY(-2px);transition:transform .18s;color:var(--muted)}
+.solver-advanced[open] summary::after{transform:rotate(-135deg) translateY(-2px)}
+.solver-advanced summary small{font-size:12px;font-weight:500;color:var(--accent)}
+.solver-advanced-body{display:grid;gap:12px;padding:0 0 14px}
+.solver-seg{border:0;margin:0;padding:0;display:grid;grid-template-columns:1fr 1fr;gap:6px}
+.solver-seg legend{grid-column:1/-1;padding:0;margin-bottom:6px;font-size:12px;color:var(--muted)}
+.solver-seg label{position:relative;display:grid;place-items:center;padding:9px 10px;border:1px solid var(--line);border-radius:12px;font-size:13px;cursor:pointer;text-align:center;transition:border-color .18s,background .18s}
+.solver-seg input{position:absolute;opacity:0;pointer-events:none}
+.solver-seg label:has(input:checked){border-color:var(--accent);background:color-mix(in srgb,var(--accent) 10%,var(--surface));font-weight:500}
+.solver-seg label:has(input:focus-visible){outline:2px solid var(--accent);outline-offset:2px}
+/* Personalizar: a soft rounded hover inside the card instead of a square block */
+.app .solver-advanced summary{margin:0 -16px;padding:12px 16px;border-radius:15px;transition:background .18s}
+.app .solver-advanced summary:hover{background:color-mix(in srgb,var(--soft) 60%,transparent)}
+.app .solver-advanced[open] summary{border-radius:15px 15px 0 0}
+@media(hover:hover){
+ .app .solver-seg label:hover{background:color-mix(in srgb,var(--soft) 45%,var(--surface))}
+ .app .solver-seg label:has(input:checked):hover{background:color-mix(in srgb,var(--accent) 5%,var(--surface))}
+}
+
+/* Resolver questões: a session in progress comes first and is the main call */
+#solverResume:empty{display:none}
+#solverResume{display:flex;flex-direction:column;gap:10px;margin-bottom:18px}
+.solver .solver-resume{display:flex;align-items:center;gap:16px;padding:18px 18px;border-radius:18px;border:1.5px solid var(--accent);background:color-mix(in srgb,var(--accent) 9%,var(--surface))}
+.solver-resume-text{display:flex;flex-direction:column;gap:5px;flex:1;min-width:0}
+.solver-resume-text strong{font-size:17px;font-weight:600}
+.solver-resume-text small{font-size:13px;color:var(--muted);overflow-wrap:anywhere}
+.solver-resume-bar{display:block;height:5px;border-radius:999px;background:color-mix(in srgb,var(--accent) 16%,transparent);overflow:hidden;margin-top:3px;max-width:320px}
+.solver-resume-bar i{display:block;height:100%;border-radius:999px;background:var(--accent)}
+.solver-resume-actions{display:flex;align-items:center;gap:6px;flex:none}
+.solver .solver-resume-go{min-height:46px;padding:0 26px;font-size:16px;border-radius:14px}
+.solver .solver-resume-discard{font-size:13px}
+.solver-new-title{margin:4px 0 10px}
+.solver-custom-check{display:inline-grid;place-items:center;width:20px;height:20px;border-radius:50%;background:color-mix(in srgb,var(--accent) 14%,transparent);color:var(--accent);margin-left:8px;cursor:default;vertical-align:middle}
+.solver-custom-check svg{width:12px;height:12px}
+.solver-tip{position:absolute;z-index:20}
+@media (max-width:560px){.solver .solver-resume{flex-direction:column;align-items:stretch}.solver-resume-actions{justify-content:flex-end}}
+/* past attempts open their result */
+.app .solver-past-open{display:flex;align-items:center;gap:10px;flex:1;min-width:0;padding:6px 8px;margin:-6px 0 -6px -8px;border-radius:10px;background:transparent;color:inherit;text-align:left;font:inherit;cursor:pointer}
+.app .solver-past-open:hover{background:var(--soft)}
+.solver-past-open span{flex:1;min-width:0}
+/* pausing the clock: the question is covered until Continuar */
+.app .solver-clock{display:inline-flex;align-items:center;gap:6px;border:0;font:inherit;font-size:14px;cursor:pointer}
+.app .solver-clock:disabled{cursor:default;opacity:1}
+.solver-clock svg{width:12px;height:12px}
+/* a quiet hover (beats the site-wide button hover, which turned it almost white) */
+.app .solver .solver-clock:not(:disabled):not([aria-disabled="true"]):hover{background:color-mix(in srgb,var(--accent) 14%,var(--soft));color:var(--accent)}
+.app .solver .solver-clock[data-paused=true]:not(:disabled):not([aria-disabled="true"]):hover{background:var(--button);color:var(--onbutton);filter:brightness(1.1)}
+.solver-clock[data-paused=true]{background:var(--button);color:var(--onbutton)}
+.solver-shell{position:relative}
+.solver-veil{position:absolute;inset:0;z-index:5;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:10px;background:color-mix(in srgb,var(--surface) 94%,transparent);backdrop-filter:blur(6px);text-align:center;padding:24px}
+.solver-veil[hidden]{display:none}
+.solver-veil strong{font-size:22px;font-weight:600}
+.solver-veil p{margin:0 0 6px;color:var(--muted);font-size:14px}
+.solver .solver-veil .primary{min-height:46px;padding:0 30px;font-size:16px;border-radius:14px}
+/* nothing may widen the solver past its window (long titles, long words, stray absolutely placed bits) */
+#solverDialog{overflow:hidden}
+.solver-shell{min-width:0;max-width:100%}
+.solver-body{overflow-x:hidden}
+.solver-body :is(p,li,label,span,strong){overflow-wrap:break-word}
+/* "Só meus erros" (exams): the count rides in a small pill inside the button. */
+.solver-mistakes{display:inline-flex;align-items:center;gap:8px}
+.solver-mistakes small{min-width:1.7em;padding:1px 7px;border-radius:999px;background:color-mix(in srgb,currentColor 12%,transparent);font-size:12px;font-weight:650;font-variant-numeric:tabular-nums;text-align:center}
+.solver-mistakes small:empty{display:none}
+#solverDialog .solver-custom-check[hidden]{display:none}
+@media(max-width:640px){#solverDialog .solver-mistakes{flex-basis:100%;order:-1;justify-content:center}}
+.solver-mistakes-icon{display:inline-grid}.solver-mistakes svg{width:18px;height:18px;flex:none}
+
+.solver-figure{display:block;max-width:100%;max-height:60vh;margin:4px auto 14px;border-radius:10px;border:1px solid var(--line);background:#000;object-fit:contain}

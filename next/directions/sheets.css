@@ -1,0 +1,22 @@
+/* Phone: form windows are panels that rise from the bottom and can be pulled down (sheets.js). The list of
+   windows is the same as SHEETS in app.js. Confirmations stay as centered alerts. */
+@media(max-width:760px){
+ .app :is(#subjectDialog,#questionsDialog,#facultyDialog,#mockDialog,#mockKeyDialog,#performanceDialog,#importDialog,#qrDialog,#courseCatalogDialog,#courseSuggestDialog,#pomoDialog:not([data-kind=goal])){
+  top:auto;bottom:var(--sheet-keyboard,0px);left:0;right:0;width:100%;max-width:none;margin:0;
+  max-height:calc(100dvh - 44px - env(safe-area-inset-top) - var(--sheet-keyboard,0px));
+  border-width:1px 0 0;border-radius:26px 26px 0 0;padding-bottom:env(safe-area-inset-bottom);
+  box-shadow:0 -12px 40px #0003;overscroll-behavior:contain;
+  transform:translateY(0);transition:transform .28s cubic-bezier(.22,1,.36,1),overlay .28s allow-discrete,display .28s allow-discrete;
+ }
+ .app :is(#performanceDialog,#courseCatalogDialog,#courseSuggestDialog,#pomoDialog:not([data-kind=goal])){padding-bottom:calc(22px + env(safe-area-inset-bottom))}
+ .app :is(#subjectDialog,#questionsDialog,#facultyDialog,#mockDialog,#mockKeyDialog,#performanceDialog,#importDialog,#qrDialog,#courseCatalogDialog,#courseSuggestDialog,#pomoDialog:not([data-kind=goal])):not([open]){transform:translateY(100%);pointer-events:none}
+ .app :is(#subjectDialog,#questionsDialog,#facultyDialog,#mockDialog,#mockKeyDialog,#performanceDialog,#importDialog,#qrDialog,#courseCatalogDialog,#courseSuggestDialog,#pomoDialog:not([data-kind=goal])).is-pulled{transition:none}
+ @starting-style{
+  .app :is(#subjectDialog,#questionsDialog,#facultyDialog,#mockDialog,#mockKeyDialog,#performanceDialog,#importDialog,#qrDialog,#courseCatalogDialog,#courseSuggestDialog,#pomoDialog:not([data-kind=goal]))[open]{transform:translateY(100%)}
+ }
+ /* The grip says the panel can be pulled. */
+ .app :is(#subjectDialog,#questionsDialog,#facultyDialog,#mockDialog,#mockKeyDialog,#performanceDialog,#importDialog,#qrDialog,#courseCatalogDialog,#courseSuggestDialog,#pomoDialog:not([data-kind=goal]))::before{content:'';position:absolute;z-index:3;top:9px;left:calc(50% - 20px);width:40px;height:4px;border-radius:4px;background:var(--control-line,var(--line))}
+ .app .performance-toolbar{margin-top:0}
+}
+html[data-peleja-motion=off] .app dialog{transition:none!important}
+@media(prefers-reduced-motion:reduce){html:not([data-peleja-motion=on]) .app dialog{transition:none!important}}
